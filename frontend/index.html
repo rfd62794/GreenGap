@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GreenGap - Ecological Succession Simulation</title>
+    <meta name="description" content="A micro-succession simulation where player-placed genetics overcome a hostile environment">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <h1>🌱 GreenGap</h1>
+        <p class="subtitle">Ecological Succession Simulation</p>
+    </header>
+
+    <main class="game-container">
+        <!-- Simulation Grid -->
+        <div class="grid-wrapper">
+            <div class="trial-info">
+                <div class="trial-title">Trial 1: The Breach</div>
+                <div class="trial-desc">
+                    Get life to the East of the Obsidian Wall (x=10). 
+                    Place Lichen on the wall to convert it to Soil and conduct moisture through!
+                </div>
+            </div>
+            
+            <div id="grid" class="grid"></div>
+            
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-color" style="background: var(--rock)"></div>
+                    <span>Rock</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: var(--soil)"></div>
+                    <span>Soil</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: var(--loam)"></div>
+                    <span>Loam</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: var(--obsidian)"></div>
+                    <span>Obsidian</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: var(--well)"></div>
+                    <span>Water</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Control Panel -->
+        <div class="control-panel">
+            <!-- Stats -->
+            <div class="control-section">
+                <h3>Simulation</h3>
+                <div class="stats">
+                    <div class="stat">
+                        <div class="stat-value" id="tick-count">0</div>
+                        <div class="stat-label">Ticks</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value" id="plant-count">0</div>
+                        <div class="stat-label">Plants</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Seed Selector -->
+            <div class="control-section">
+                <h3>Select Seed</h3>
+                <div class="seed-buttons">
+                    <button class="seed-btn" data-species="lichen">
+                        <div class="seed-icon lichen"></div>
+                        <div class="seed-info">
+                            <div class="seed-name">Arctic Lichen</div>
+                            <div class="seed-req">Rock • Moisture &gt; 0.1</div>
+                        </div>
+                    </button>
+                    <button class="seed-btn" data-species="fern">
+                        <div class="seed-icon fern"></div>
+                        <div class="seed-info">
+                            <div class="seed-name">Forest Fern</div>
+                            <div class="seed-req">Soil • Moisture &gt; 0.4</div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="control-section">
+                <h3>Controls</h3>
+                <div class="action-buttons">
+                    <button id="btn-tick" class="btn btn-primary">⏩ Tick</button>
+                    <button id="btn-reset" class="btn btn-danger">🔄 Reset</button>
+                </div>
+                <div class="auto-tick">
+                    <label class="toggle">
+                        <input type="checkbox" id="auto-tick">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <span>Auto-tick (500ms)</span>
+                </div>
+            </div>
+
+            <!-- Event Log -->
+            <div class="control-section">
+                <h3>Events</h3>
+                <div id="event-log" class="event-log">
+                    <div class="event">Waiting for simulation...</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
