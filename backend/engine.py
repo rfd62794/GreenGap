@@ -1,0 +1,225 @@
+"""
+Core simulation engine for GreenGap.
+Manages terrain, moisture diffusion, and plant lifecycle using NumPy.
+"""
+
+import numpy as np
+from typing import Optional
+import random
+
+from .plants import Species, TerrainType, get_species, SPECIES_REGISTRY
+
+
+class Simulation:
+    """
+    20x20 ecological simulation with moisture diffusion and plant growth.
+    """
+    
+    GRID_SIZE = 20
+    WELL_POSITION = (0, 0)  # 2x2 well at top-left
+    WELL_SIZE = 2
+    OBSIDIAN_X = 10  # Vertical wall position
+    
+    STANDARD_DECAY = 0.75
+    LOAM_DECAY = 0.95  # Better moisture retention
+    
+    def __init__(self):
+        self.reset()
+    
+    def reset(self):
+        """Reset simulation to initial state."""
+        self.tick_count = 0
+        
+        # Layer A: Terrain (int matrix)
+        # 0=Rock, 1=Soil, 2=Loam, 3=Obsidian
+        self.terrain = np.zeros((self.GRID_SIZE, self.GRID_SIZE), dtype=np.int32)
+        
+        # Hard-code Obsidian wall at x=10
+        self.terrain[self.OBSIDIAN_X, :] = TerrainType.OBSIDIAN
+        
+        # Layer B: Moisture (float matrix)
+        self.moisture = np.zeros((self.GRID_SIZE, self.GRID_SIZE), dtype=np.float64)
+        
+        # Set initial well moisture
+        self._fill_well()
+        
+        # Plants dictionary: (x, y) -> Species object
+        self.plants: dict[tuple[int, int], Species] = {}
+        
+        # Event log for the current tick
+        self.events: list[str] = []
+    
+    def _fill_well(self):
+        """Maintain constant moisture at the well."""
+        for dx in range(self.WELL_SIZE):
+            for dy in range(self.WELL_SIZE):
+                x, y = self.WELL_POSITION[0] + dx, self.WELL_POSITION[1] + dy
+                if 0 <= x < self.GRID_SIZE and 0 <= y < self.GRID_SIZE:
+                    self.moisture[x, y] = 1.0
+    
+    def _diffuse_moisture(self):
+        """
+        Spread moisture using a diffusion algorithm.
+        Moisture flows from high to low, blocked by Obsidian.
+        """
+        new_moisture = np.zeros_like(self.moisture)
+        
+        # Diffusion kernel: average of neighbors with decay
+        for x in range(self.GRID_SIZE):
+            for y in range(self.GRID_SIZE):
+                # Skip obsidian - it blocks moisture entirely
+                if self.terrain[x, y] == TerrainType.OBSIDIAN:
+                    new_moisture[x, y] = 0.0
+                    continue
+                
+                # Gather moisture from neighbors
+                neighbor_moisture = []
+                for dx, dy in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
+                    nx, ny = x + dx, y + dy
+                    if 0 <= nx < self.GRID_SIZE and 0 <= ny < self.GRID_SIZE:
+                        # Don't receive moisture through obsidian
+                        if self.terrain[nx, ny] != TerrainType.OBSIDIAN:
+                            neighbor_moisture.append(self.moisture[nx, ny])
+                
+                # Calculate new moisture value
+                if neighbor_moisture:
+                    # Decay factor depends on terrain type
+                    decay = self.LOAM_DECAY if self.terrain[x, y] == TerrainType.LOAM else self.STANDARD_DECAY
+                    
+                    # New moisture = max of (current decayed, neighbor average decayed)
+                    avg_neighbor = sum(neighbor_moisture) / len(neighbor_moisture)
+                    current_decayed = self.moisture[x, y] * decay
+                    neighbor_contribution = avg_neighbor * decay
+                    
+                    new_moisture[x, y] = max(current_decayed, neighbor_contribution)
+                else:
+                    new_moisture[x, y] = self.moisture[x, y] * self.STANDARD_DECAY
+        
+        self.moisture = new_moisture
+        
+        # Always refill the well
+        self._fill_well()
+    
+    def _process_plants(self):
+        """Process plant lifecycle: growth, death, terrain transformation."""
+        dead_plants = []
+        
+        for pos, plant in self.plants.items():
+            x, y = pos
+            moisture = self.moisture[x, y]
+            
+            # Check survival
+            if not plant.can_survive(moisture):
+                dead_plants.append(pos)
+                self.events.append(f"{plant.name} at ({x},{y}) died from drought")
+                continue
+            
+            # Tick the plant
+            if plant.tick():
+                # Plant is mature - transform terrain
+                if self.terrain[x, y] == plant.target_terrain:
+                    self.terrain[x, y] = plant.result_terrain
+                    self.events.append(
+                        f"{plant.name} at ({x},{y}) transformed terrain to {TerrainType(plant.result_terrain).name}"
+                    )
+            
+            # Try to spread
+            if random.random() < plant.spread_rate:
+                self._try_spread(plant, x, y)
+        
+        # Remove dead plants
+        for pos in dead_plants:
+            del self.plants[pos]
+    
+    def _try_spread(self, parent: Species, x: int, y: int):
+        """Attempt to spread a plant to a neighboring tile."""
+        directions = [(-1, 0), (1, 0), (0, -1), (0, 1)]
+        random.shuffle(directions)
+        
+        for dx, dy in directions:
+            nx, ny = x + dx, y + dy
+            if 0 <= nx < self.GRID_SIZE and 0 <= ny < self.GRID_SIZE:
+                # Check if we can place here
+                if (nx, ny) not in self.plants:
+                    new_plant = get_species(parent.species_id)
+                    if new_plant.can_grow(self.terrain[nx, ny], self.moisture[nx, ny]):
+                        self.plants[(nx, ny)] = new_plant
+                        self.events.append(
+                            f"{parent.name} spread to ({nx},{ny})"
+                        )
+                        break
+    
+    def step(self) -> list[str]:
+        """
+        Run one simulation tick.
+        Returns list of events that occurred.
+        """
+        self.events = []
+        self.tick_count += 1
+        
+        # 1. Diffuse moisture
+        self._diffuse_moisture()
+        
+        # 2. Process plant lifecycle
+        self._process_plants()
+        
+        return self.events
+    
+    def place_seed(self, x: int, y: int, species_id: str) -> tuple[bool, str]:
+        """
+        Place a seed at the specified location.
+        Returns (success, message).
+        """
+        # Validate coordinates
+        if not (0 <= x < self.GRID_SIZE and 0 <= y < self.GRID_SIZE):
+            return False, f"Invalid coordinates ({x}, {y})"
+        
+        # Check if already occupied
+        if (x, y) in self.plants:
+            return False, f"Location ({x}, {y}) already has a plant"
+        
+        # Get species
+        try:
+            plant = get_species(species_id)
+        except ValueError as e:
+            return False, str(e)
+        
+        # Check if plant can grow here
+        terrain = self.terrain[x, y]
+        moisture = self.moisture[x, y]
+        
+        # Special case: Lichen can also grow on Obsidian (to solve Trial 1)
+        if species_id == "lichen" and terrain == TerrainType.OBSIDIAN:
+            self.plants[(x, y)] = plant
+            return True, f"Planted {plant.name} on Obsidian at ({x}, {y})"
+        
+        if not plant.can_grow(terrain, moisture):
+            terrain_name = TerrainType(terrain).name
+            return False, (
+                f"{plant.name} cannot grow on {terrain_name} "
+                f"(needs {TerrainType(plant.target_terrain).name}, moisture {plant.growth_requirement:.1f}, "
+                f"current moisture: {moisture:.2f})"
+            )
+        
+        self.plants[(x, y)] = plant
+        return True, f"Planted {plant.name} at ({x}, {y})"
+    
+    def get_state(self) -> dict:
+        """Get current simulation state as a dictionary."""
+        plants_list = [
+            {
+                "species_id": plant.species_id,
+                "name": plant.name,
+                "age": plant.age,
+                "x": pos[0],
+                "y": pos[1],
+            }
+            for pos, plant in self.plants.items()
+        ]
+        
+        return {
+            "tick": self.tick_count,
+            "terrain": self.terrain.tolist(),
+            "moisture": self.moisture.tolist(),
+            "plants": plants_list,
+        }
