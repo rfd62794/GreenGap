@@ -339,29 +339,55 @@ class Simulation:
             if species.can_displace(existing_plant):
                 if species.can_grow(terrain, moisture):
                     result["valid"] = True
+                    result["hint"] = "optimal"
                     result["reason"] = f"Can displace {existing_plant.name}"
                 else:
                     result["valid"] = False
+                    result["hint"] = "blocked"
                     if moisture < species.growth_requirement:
                         result["reason"] = f"Too dry ({moisture:.2f} < {species.growth_requirement})"
                     else:
                         result["reason"] = f"Wrong terrain (need {result['target_terrain']})"
             else:
                 result["valid"] = False
+                result["hint"] = "blocked"
                 result["reason"] = f"Occupied by {existing_plant.name}"
         elif species_id == "lichen" and terrain == TerrainType.OBSIDIAN:
             result["valid"] = True
-            result["reason"] = "Can breach Obsidian"
+            result["hint"] = "optimal"
+            result["reason"] = "Crack the wall! Lichen can breach Obsidian."
         elif species.can_grow(terrain, moisture):
             result["valid"] = True
-            result["reason"] = "Suitable for planting"
+            # Determine hint level based on moisture margin
+            margin = moisture - species.growth_requirement
+            if margin >= 0.2:
+                result["hint"] = "optimal"
+                result["reason"] = "High moisture! Rapid growth predicted."
+            elif margin >= 0.05:
+                result["hint"] = "risky"
+                result["reason"] = f"Moisture is {moisture:.2f}. Growth possible but spread risk."
+            else:
+                result["hint"] = "risky"
+                result["reason"] = f"Barely enough moisture ({moisture:.2f}). May struggle."
         else:
             result["valid"] = False
-            if terrain != species.target_terrain:
-                result["reason"] = f"Need {result['target_terrain']}, not {terrain_name}"
+            result["hint"] = "blocked"
+            if terrain == TerrainType.OBSIDIAN:
+                if species_id == "fern":
+                    result["reason"] = "Obsidian is too hard for Ferns. Try Lichen to crack the surface."
+                else:
+                    result["reason"] = "Even Lichen needs moisture to grow on Obsidian."
+            elif terrain != species.target_terrain:
+                if species_id == "fern" and terrain == TerrainType.ROCK:
+                    result["reason"] = "Roots cannot penetrate bare rock. Use Lichen first."
+                else:
+                    result["reason"] = f"Need {result['target_terrain']}, not {terrain_name}."
             elif moisture < species.growth_requirement:
-                result["reason"] = f"Too dry ({moisture:.2f} < {species.growth_requirement})"
+                if moisture > 0:
+                    result["reason"] = f"Almost there! Moisture {moisture:.2f} → needs {species.growth_requirement}."
+                else:
+                    result["reason"] = f"No moisture. Extend Loam pathway to bring water here."
             else:
-                result["reason"] = "Cannot grow here"
+                result["reason"] = "Cannot grow here."
         
         return result

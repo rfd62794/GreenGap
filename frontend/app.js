@@ -330,7 +330,7 @@ async function handleCellHover(e) {
         const status = await response.json();
 
         tooltipEl.innerHTML = `
-            <div class="tooltip-header">${status.terrain}</div>
+            <div class="tooltip-header hint-${status.hint || 'blocked'}">${status.terrain}</div>
             <div class="tooltip-row">
                 <span>Moisture:</span>
                 <span>${status.moisture?.toFixed(2) || '0.00'}</span>
@@ -340,8 +340,8 @@ async function handleCellHover(e) {
                 <span>${status.moisture_requirement?.toFixed(1) || '?'}</span>
             </div>
             ${status.has_plant ? `<div class="tooltip-row"><span>Plant:</span><span>${status.has_plant}</span></div>` : ''}
-            <div class="tooltip-status ${status.valid ? 'valid' : 'invalid'}">
-                ${status.reason}
+            <div class="tooltip-status hint-${status.hint || 'blocked'}">
+                ${status.valid ? '✓' : '✗'} ${status.reason}
             </div>
         `;
 
