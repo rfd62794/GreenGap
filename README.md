@@ -57,15 +57,25 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 
-## 📦 Release Notes: v1.0 "The Xylem Update"
+## 📦 Release Notes: v1.1 "The Xylem Logic" (Release Candidate)
 
-The first official release of GreenGap marks the transition from a physics sandbox to a structured ecological puzzle game.
+The v1.1 update locks in the structural integrity of GreenGap for public playtesting, transforming it from a collection of trials into a unified, stateful game.
 
-### Features
--   **3-Stage Campaign**: From basic conductivity to "The Siphon" - a complex pathfinding challenge.
--   **Mechanical Gating**: Progress is locked behind mastery of specific mechanics (e.g., Soil Creation).
--   **Organic Matter**: A "Hidden Depth" mechanic where dead Lichen buffs future growth.
--   **Efficiency Metrics**: Real-time "Max Reach" tracking to visualize your bio-circuit.
+### Major Improvements
+- **Unified State Progression (ADR 004)**: Implemented a centralized **StageManager** that handles seamless level transitions. The "Victory" state is now stateful, and the world resets environmental features (like the Obsidian Wall) automatically between stages.
+- **3-Tier Conductivity Gating (ADR 005)**: Standardized a harsh difficulty curve to enforce the "Xylem Circuit" philosophy:
+    - **Rock (0.50)**: High resistance; moisture fades in 4 tiles.
+    - **Soil (0.70)**: Moderate conductivity.
+    - **Loam (0.95)**: Biological super-conductor.
+- **Organic Matter Refinement**: Fixed the succession buff where dead Lichen provides a -0.05 moisture requirement reduction to future plants, rewarded strategic patience.
+
+### Technical & Verification
+- **Verified Solvability**: Added `tests/solver.py`, an automated AI agent that confirms Stage 1 and Stage 2 are feasible under the new harsh 0.50 decay settings.
+- **UX Polish**: Added "Next Stage" flow and refined hover tooltips to show real-time "Organic: YES" status.
+
+---
+
+## 📦 Previous Release: v1.0 "The Xylem Update"
 
 ### Technical Highlights
 -   **Correctness Verified**: Balance regression tests ensure the Obsidian Wall is mathematically unreachable without biological intervention (0.70 decay).
