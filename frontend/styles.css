@@ -733,3 +733,17 @@ body.debug-mode .cell {
         opacity: 1;
     }
 }
+
+/* Locked Seed Button */
+.seed-btn.locked {
+    opacity: 0.5;
+    filter: grayscale(1);
+    pointer-events: none;
+    cursor: not-allowed;
+    background: #333;
+    border-color: #555;
+}
+
+.seed-btn.locked .seed-icon {
+    opacity: 0.3;
+}
