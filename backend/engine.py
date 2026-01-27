@@ -441,7 +441,8 @@ class Simulation:
         elif species.can_grow(terrain, moisture, organic):
             result["valid"] = True
             # Determine hint level based on moisture margin
-            effective_req = max(0.05, species.growth_requirement - organic)
+            EPSILON = 1e-6
+            effective_req = max(0.05, species.growth_requirement - organic) - EPSILON
             margin = moisture - effective_req
             if margin >= 0.2:
                 result["hint"] = "optimal"

@@ -57,12 +57,15 @@ class Species:
         Check if this plant can grow at the given location.
         Organic matter reduces moisture requirement (Lichen buff for Ferns).
         """
-        effective_requirement = max(0.05, self.growth_requirement - organic_matter)
+        # Epsilon for user-friendly float comparison (0.0999... should count as 0.1)
+        EPSILON = 1e-6
+        effective_requirement = max(0.05, self.growth_requirement - organic_matter) - EPSILON
         return terrain == self.target_terrain and moisture >= effective_requirement
     
     def can_survive(self, moisture: float, organic_matter: float = 0.0) -> bool:
         """Check if plant has enough moisture to survive."""
-        effective_requirement = max(0.05, self.growth_requirement - organic_matter)
+        EPSILON = 1e-6
+        effective_requirement = max(0.05, self.growth_requirement - organic_matter) - EPSILON
         return moisture >= effective_requirement
     
     def can_displace(self, other: "Species") -> bool:
