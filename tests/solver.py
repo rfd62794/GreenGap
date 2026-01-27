@@ -19,7 +19,8 @@ def run_feasibility_test():
     # TEST 1: STAGE 1 (Succession)
     # ---------------------------------------------------------
     print("\n[TEST 1] Testing Stage 1: Succession (5 Soil Tiles)")
-    sim.trials.set_stage(1)
+    # Manually set stage and reset terrain/plants
+    sim.trials.current_stage = 1
     sim.reset()
     
     max_ticks = 200
@@ -54,7 +55,7 @@ def run_feasibility_test():
     # TEST 2: STAGE 2 (The Breach)
     # ---------------------------------------------------------
     print("\n[TEST 2] Testing Stage 2: The Breach (Crack Obsidian)")
-    sim.trials.set_stage(2)
+    sim.trials.current_stage = 2
     sim.reset()
     
     victory = False
