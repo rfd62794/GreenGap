@@ -113,6 +113,7 @@ class Simulation:
     def _process_plants(self):
         """Process plant lifecycle: growth, death, terrain transformation."""
         dead_plants = []
+        expired_plants = []  # Plants that completed their lifecycle
         
         for pos, plant in list(self.plants.items()):
             x, y = pos
@@ -124,10 +125,21 @@ class Simulation:
                 self.events.append(f"{plant.name} at ({x},{y}) died from drought")
                 continue
             
+            # Check longevity expiration (succession mechanic)
+            if plant.should_expire():
+                expired_plants.append(pos)
+                self.events.append(
+                    f"{plant.name} at ({x},{y}) completed its lifecycle, making way for succession"
+                )
+                continue
+            
             # Tick the plant
             if plant.tick():
                 # Plant is mature - transform terrain
-                if self.terrain[x, y] == plant.target_terrain:
+                # Special case: Lichen on Obsidian still converts to Soil (breach)
+                current_terrain = self.terrain[x, y]
+                if current_terrain == plant.target_terrain or \
+                   (plant.species_id == "lichen" and current_terrain == TerrainType.OBSIDIAN):
                     self.terrain[x, y] = plant.result_terrain
                     self.events.append(
                         f"{plant.name} at ({x},{y}) transformed terrain to {TerrainType(plant.result_terrain).name}"
@@ -137,8 +149,8 @@ class Simulation:
             if random.random() < plant.spread_rate:
                 self._try_spread(plant, x, y)
         
-        # Remove dead plants
-        for pos in dead_plants:
+        # Remove dead and expired plants
+        for pos in dead_plants + expired_plants:
             del self.plants[pos]
     
     def _try_spread(self, parent: Species, x: int, y: int):
@@ -219,9 +231,24 @@ class Simulation:
         if not (0 <= x < self.GRID_SIZE and 0 <= y < self.GRID_SIZE):
             return False, f"Invalid coordinates ({x}, {y})"
         
-        # Check if already occupied
-        if (x, y) in self.plants:
-            return False, f"Location ({x}, {y}) already has a plant"
+        # Check if already occupied - but allow displacement by higher-tier plants
+        existing_plant = self.plants.get((x, y))
+        if existing_plant:
+            if plant.can_displace(existing_plant):
+                # Higher tier plant displaces lower tier
+                terrain = self.terrain[x, y]
+                moisture = self.moisture[x, y]
+                if plant.can_grow(terrain, moisture):
+                    self.plants[(x, y)] = plant
+                    return True, f"{plant.name} displaces {existing_plant.name} at ({x}, {y})"
+                else:
+                    terrain_name = TerrainType(terrain).name
+                    return False, (
+                        f"{plant.name} cannot grow on {terrain_name} "
+                        f"(needs moisture {plant.growth_requirement:.1f}, current: {moisture:.2f})"
+                    )
+            else:
+                return False, f"Location ({x}, {y}) occupied by {existing_plant.name}"
         
         # Get species
         try:
@@ -238,13 +265,23 @@ class Simulation:
             self.plants[(x, y)] = plant
             return True, f"Planted {plant.name} on Obsidian at ({x}, {y})"
         
+        # Generate helpful error messages based on failure reason
         if not plant.can_grow(terrain, moisture):
             terrain_name = TerrainType(terrain).name
-            return False, (
-                f"{plant.name} cannot grow on {terrain_name} "
-                f"(needs {TerrainType(plant.target_terrain).name}, moisture {plant.growth_requirement:.1f}, "
-                f"current moisture: {moisture:.2f})"
-            )
+            target_name = TerrainType(plant.target_terrain).name
+            
+            if terrain != plant.target_terrain:
+                if species_id == "fern" and terrain == TerrainType.ROCK:
+                    return False, "Roots cannot penetrate bare rock. Use Lichen first."
+                return False, f"{plant.name} needs {target_name}, not {terrain_name}."
+            
+            if moisture < plant.growth_requirement:
+                return False, (
+                    f"Soil is too dry. Moisture must reach {plant.growth_requirement:.1f} "
+                    f"(current: {moisture:.2f})"
+                )
+            
+            return False, f"{plant.name} cannot grow here."
         
         self.plants[(x, y)] = plant
         return True, f"Planted {plant.name} at ({x}, {y})"
