@@ -552,3 +552,76 @@ body.debug-mode .cell {
         --cell-size: 16px;
     }
 }
+
+/* Ghosting Overlay - Visual Intent */
+.cell.ghost-valid {
+    box-shadow: inset 0 0 0 2px rgba(144, 190, 109, 0.6);
+    animation: ghostPulse 1.5s infinite;
+}
+
+.cell.ghost-invalid {
+    opacity: 0.5;
+}
+
+@keyframes ghostPulse {
+
+    0%,
+    100% {
+        box-shadow: inset 0 0 0 2px rgba(144, 190, 109, 0.4);
+    }
+
+    50% {
+        box-shadow: inset 0 0 0 2px rgba(144, 190, 109, 0.8);
+    }
+}
+
+/* Tooltip */
+.tile-tooltip {
+    position: fixed;
+    background: var(--bg-card);
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    padding: 12px;
+    min-width: 160px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+    pointer-events: none;
+}
+
+.tooltip-header {
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--accent);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.tooltip-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    padding: 2px 0;
+}
+
+.tooltip-row span:last-child {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.tooltip-status {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.tooltip-status.valid {
+    color: var(--success);
+}
+
+.tooltip-status.invalid {
+    color: var(--warning);
+}
