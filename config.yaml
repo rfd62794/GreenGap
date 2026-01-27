@@ -8,7 +8,7 @@ simulation:
   obsidian_wall_x: 10
 
   # Moisture diffusion
-  moisture_decay_default: 0.75  # Standard terrain decay
+  moisture_decay_default: 0.70  # Reduced to 0.70 to prevent reaching x=10 without Loam
   moisture_decay_loam: 0.95     # Loam retains moisture better
 
   # Analytics
