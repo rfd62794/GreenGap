@@ -20,8 +20,8 @@ species:
     name: "Arctic Lichen"
     target_terrain: 0      # Rock
     result_terrain: 1      # Soil
-    moisture_requirement: 0.1
-    action_ticks: 3        # Ticks to mature and convert terrain
+    moisture_requirement: 0.05 # Lowered to fix float precision frustration (was 0.1)
+    action_ticks: 1        # Reduced for snappy soil creation (was 3)
     spread_rate: 0.10      # 10% chance to spread each tick
     can_grow_on_obsidian: true  # Special rule for breach mechanic
 
