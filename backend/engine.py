@@ -305,3 +305,63 @@ class Simulation:
             "moisture": self.moisture.tolist(),
             "plants": plants_list,
         }
+
+    def get_tile_status(self, x: int, y: int, species_id: str) -> dict:
+        """
+        Get detailed status for a tile regarding a specific species.
+        Used for UI tooltips and ghosting (highlighting valid placements).
+        """
+        if not (0 <= x < self.GRID_SIZE and 0 <= y < self.GRID_SIZE):
+            return {"valid": False, "reason": "Out of bounds"}
+        
+        terrain = self.terrain[x, y]
+        moisture = self.moisture[x, y]
+        terrain_name = TerrainType(terrain).name
+        existing_plant = self.plants.get((x, y))
+        
+        try:
+            species = get_species(species_id)
+        except ValueError:
+            return {"valid": False, "reason": "Unknown species"}
+        
+        result = {
+            "x": x,
+            "y": y,
+            "terrain": terrain_name,
+            "moisture": round(moisture, 3),
+            "moisture_requirement": species.growth_requirement,
+            "target_terrain": TerrainType(species.target_terrain).name,
+            "has_plant": existing_plant.species_id if existing_plant else None,
+        }
+        
+        # Check if planting is valid
+        if existing_plant:
+            if species.can_displace(existing_plant):
+                if species.can_grow(terrain, moisture):
+                    result["valid"] = True
+                    result["reason"] = f"Can displace {existing_plant.name}"
+                else:
+                    result["valid"] = False
+                    if moisture < species.growth_requirement:
+                        result["reason"] = f"Too dry ({moisture:.2f} < {species.growth_requirement})"
+                    else:
+                        result["reason"] = f"Wrong terrain (need {result['target_terrain']})"
+            else:
+                result["valid"] = False
+                result["reason"] = f"Occupied by {existing_plant.name}"
+        elif species_id == "lichen" and terrain == TerrainType.OBSIDIAN:
+            result["valid"] = True
+            result["reason"] = "Can breach Obsidian"
+        elif species.can_grow(terrain, moisture):
+            result["valid"] = True
+            result["reason"] = "Suitable for planting"
+        else:
+            result["valid"] = False
+            if terrain != species.target_terrain:
+                result["reason"] = f"Need {result['target_terrain']}, not {terrain_name}"
+            elif moisture < species.growth_requirement:
+                result["reason"] = f"Too dry ({moisture:.2f} < {species.growth_requirement})"
+            else:
+                result["reason"] = "Cannot grow here"
+        
+        return result
