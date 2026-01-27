@@ -136,46 +136,49 @@ class Simulation:
         self._fill_well()
     
     def _process_plants(self):
-        """Process plant lifecycle: growth, death, terrain transformation."""
+        """
+        Process plant lifecycle: growth, death, terrain transformation.
+        Biology is now decoupled - plants define their own behaviors.
+        """
         dead_plants = []
-        expired_plants = []  # Plants that completed their lifecycle
+        expired_plants = []
         
         for pos, plant in list(self.plants.items()):
             x, y = pos
             moisture = self.moisture[x, y]
+            organic = self.organic_matter[x, y]
             
-            # Check survival
-            if not plant.can_survive(moisture):
+            # Check survival (organic matter reduces requirement)
+            if not plant.can_survive(moisture, organic):
                 dead_plants.append(pos)
                 self.events.append(f"{plant.name} at ({x},{y}) died from drought")
                 continue
             
             # Check longevity expiration (succession mechanic)
             if plant.should_expire():
-                expired_plants.append(pos)
-                self.events.append(
-                    f"{plant.name} at ({x},{y}) completed its lifecycle, making way for succession"
-                )
+                expired_plants.append((pos, plant))
                 continue
             
-            # Tick the plant
+            # Tick the plant - behavior methods handle the logic
             if plant.tick():
-                # Plant is mature - transform terrain
-                # Special case: Lichen on Obsidian still converts to Soil (breach)
-                current_terrain = self.terrain[x, y]
-                if current_terrain == plant.target_terrain or \
-                   (plant.species_id == "lichen" and current_terrain == TerrainType.OBSIDIAN):
-                    self.terrain[x, y] = plant.result_terrain
-                    self.events.append(
-                        f"{plant.name} at ({x},{y}) transformed terrain to {TerrainType(plant.result_terrain).name}"
-                    )
+                # Plant is mature - call its on_mature behavior
+                events = plant.on_mature(self, x, y)
+                self.events.extend(events)
             
-            # Try to spread
+            # Try to spread using shared helper
             if random.random() < plant.spread_rate:
                 self._try_spread(plant, x, y)
         
+        # Process expired plants with their on_expire behavior
+        for pos, plant in expired_plants:
+            x, y = pos
+            events = plant.on_expire(self, x, y)
+            self.events.extend(events)
+        
         # Remove dead and expired plants
-        for pos in dead_plants + expired_plants:
+        for pos in dead_plants:
+            del self.plants[pos]
+        for pos, _ in expired_plants:
             del self.plants[pos]
     
     def _try_spread(self, parent: Species, x: int, y: int):
