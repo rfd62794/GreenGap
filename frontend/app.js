@@ -435,6 +435,17 @@ function updateTrialUI(trial) {
             }
         }
     });
+
+    // UI Gating (Hide/Show elements)
+    // Stage 1: Hide Stats, Hide Ghosting details
+    // Stage 2: Reveal Ghosting
+    // Stage 3: Reveal Stats
+    const statsPanel = document.querySelector('.control-section:first-child');
+    if (trial.current_stage < 3) {
+        if (statsPanel) statsPanel.style.display = 'none';
+    } else {
+        if (statsPanel) statsPanel.style.display = 'block';
+    }
 }
 
 /**
