@@ -60,7 +60,7 @@ class Stage:
 
 
 @dataclass
-class TrialManager:
+class StageManager:
     """
     Manages stage progression and mechanical gating.
     
@@ -73,8 +73,8 @@ class TrialManager:
     victory_shown: bool = False
     
     @classmethod
-    def from_config(cls, config: dict) -> "TrialManager":
-        """Create TrialManager from config dictionary."""
+    def from_config(cls, config: dict) -> "StageManager":
+        """Create StageManager from config dictionary."""
         stages_config = config.get("stages", {})
         stages = {}
         
@@ -90,6 +90,10 @@ class TrialManager:
             stages=stages,
             stage_completed={n: False for n in stages.keys()},
         )
+    
+    def reset(self):
+        """Reset victory flag for current stage."""
+        self.victory_shown = False
     
     def get_current_stage(self) -> Optional[Stage]:
         """Get the current stage definition."""
@@ -181,6 +185,9 @@ class TrialManager:
             # Get unlock message from completed stage
             unlock_msg = old_stage.next_unlock if old_stage else ""
             hint_msg = new_stage.hint_on_reveal if new_stage else ""
+            
+            # Reset victory flag for the new stage
+            self.victory_shown = False
             
             return True, f"{unlock_msg}\n\n{hint_msg}"
         

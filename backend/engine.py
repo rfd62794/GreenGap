@@ -9,7 +9,7 @@ import random
 
 from .plants import Species, TerrainType, get_species, SPECIES_REGISTRY
 from .config import get_config, Config
-from .trials import TrialManager
+from .trials import StageManager
 
 
 class Simulation:
@@ -38,8 +38,8 @@ class Simulation:
         # Analytics tracking
         self.analytics_log: list[dict] = []
         
-        # Trial Manager for stage progression
-        self.trials = TrialManager.from_config(self.config.raw_config)
+        # Stage Manager for game progression
+        self.trials = StageManager.from_config(self.config.raw_config)
 
         # Inject config values into plant species (Strategy Pattern bridge)
         # This ensures plants.py defaults are overridden by config.yaml
@@ -67,6 +67,7 @@ class Simulation:
     def reset(self):
         """Reset simulation to initial state."""
         self.tick_count = 0
+        self.trials.reset()
         
         # Layer A: Terrain (int matrix)
         # 0=Rock, 1=Soil, 2=Loam, 3=Obsidian
