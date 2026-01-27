@@ -181,11 +181,12 @@ class Simulation:
         
         for pos, plant in list(self.plants.items()):
             x, y = pos
+            terrain = self.terrain[x, y] # Needed for Obsidian check
             moisture = self.moisture[x, y]
             organic = self.organic_matter[x, y]
             
             # Check survival (organic matter reduces requirement)
-            if not plant.can_survive(moisture, organic):
+            if not plant.can_survive(terrain, moisture, organic):
                 dead_plants.append(pos)
                 self.events.append(f"{plant.name} at ({x},{y}) died from drought")
                 continue

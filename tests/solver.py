@@ -59,14 +59,12 @@ def run_feasibility_test():
     
     victory = False
     
+    max_ticks = 300
+    victory = False
+    
     for tick in range(max_ticks):
         actions_taken = 0
         grid_size = sim.GRID_SIZE
-        
-        # DEBUG: Check Wall Status
-        wall_terrain = sim.get_terrain(10, 0) # Sample one tile
-        if tick % 10 == 0:
-            print(f"Tick {tick}: Reach {sim._calculate_reach()} | Wall(10,0) is {wall_terrain} | Moisture(9,0)={sim.get_moisture(9,0):.2f}")
         
         # AI Logic: 
         # 1. Be aggressive with Lichen to gain ground

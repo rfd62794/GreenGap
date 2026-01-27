@@ -133,7 +133,8 @@ class TrialManager:
             else:
                 # Check any tile at target_x
                 for y in range(moisture_grid.shape[1]):
-                    if moisture_grid[x, y] >= stage.target_moisture:
+                    # Use EPSILON for float comparison (consistent with plants.py)
+                    if moisture_grid[x, y] >= (stage.target_moisture - 1e-6):
                         return True, stage.victory_message
                         
         elif stage.goal_type == GoalType.TERRAIN_AT:

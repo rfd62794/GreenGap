@@ -62,8 +62,12 @@ class Species:
         effective_requirement = max(0.05, self.growth_requirement - organic_matter) - EPSILON
         return terrain == self.target_terrain and moisture >= effective_requirement
     
-    def can_survive(self, moisture: float, organic_matter: float = 0.0) -> bool:
+    def can_survive(self, terrain: int, moisture: float, organic_matter: float = 0.0) -> bool:
         """Check if plant has enough moisture to survive."""
+        # Special case: Lichen survives on Obsidian (breach mechanic)
+        if self.species_id == "lichen" and terrain == 3: # TerrainType.OBSIDIAN
+            return True
+            
         EPSILON = 1e-6
         effective_requirement = max(0.05, self.growth_requirement - organic_matter) - EPSILON
         return moisture >= effective_requirement
