@@ -104,7 +104,7 @@ class Simulation:
         """Process plant lifecycle: growth, death, terrain transformation."""
         dead_plants = []
         
-        for pos, plant in self.plants.items():
+        for pos, plant in list(self.plants.items()):
             x, y = pos
             moisture = self.moisture[x, y]
             
