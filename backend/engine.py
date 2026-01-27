@@ -397,8 +397,6 @@ class Simulation:
         terrain_name = TerrainType(terrain).name
         existing_plant = self.plants.get((x, y))
         
-        try:
-            species = get_species(species_id)
         except ValueError:
             return {"valid": False, "reason": "Unknown species"}
         
@@ -408,7 +406,7 @@ class Simulation:
             "y": y,
             "terrain": terrain_name,
             "moisture": round(moisture, 3),
-            "organic_matter": organic > 0,
+            "organic_matter": bool(organic > 0),
             "moisture_requirement": species.growth_requirement,
             "target_terrain": TerrainType(species.target_terrain).name,
             "has_plant": existing_plant.species_id if existing_plant else None,
