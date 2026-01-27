@@ -53,5 +53,13 @@ Open your browser to: **[http://localhost:8000](http://localhost:8000)**
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
+## 🤝 Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
+
+## 🏗 Architecture
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for a deep dive into the Engine/View separation.
+
 ---
 *Created as a Professional Demo Project to explore Agentic AI Coding and Game Design concepts.*
