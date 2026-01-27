@@ -1,45 +1,57 @@
 # 🌱 GreenGap
 
-A web-based "Micro-Succession" ecological simulation where player-placed genetics overcome a static, hostile environment.
+> **A Micro-Succession Simulation Project**
+> *Explore how biology overcomes a hostile environment through mechanical progression.*
 
-## Quick Start
+![License](https://img.shields.io/badge/license-MIT-green) ![Status](https://img.shields.io/badge/status-prototype-blue)
 
+GreenGap is an ecological simulation game that turns the learning curve into gameplay. Instead of a free-form sandbox, it uses **"Mechanical Gating"** to teach players the rules of moisture diffusion and ecological succession through staged puzzles.
+
+## 🎮 The Concept: Mechanical Gating
+
+The core philosophy is **"Functional Clarity"**. The environment is a puzzle, and plant genetics are the keys.
+
+| Stage | The Challenge | The Mechanic | The Lesson |
+|-------|---------------|--------------|------------|
+| **1. Conductivity** | Water fades quickly. Reach the target. | **Moisture Diffusion** | You learn that water is finite and decays over distance. |
+| **2. The Breach** | An Obsidian wall blocks the path. | **Terrain Modification** | You learn that **Lichen** can drill through rock to create Soil. |
+| **3. The Siphon** | The goal is too far for one plant. | **Ecological Succession** | You learn to chain **Ferns** (which create Loam) to extend the water's reach. |
+
+## 🚀 Quick Start
+
+### 1. Requirements
+*   Python 3.10+
+*   `pip`
+
+### 2. Run the Simulation
 ```powershell
-# Install dependencies
+# 1. Install dependencies
 pip install -r requirements.txt
 
-# Start the backend server
-python -m uvicorn backend.main:app --reload
-
-# Open the frontend
-start frontend\index.html
+# 2. Launch the game
+python run_game.py
 ```
 
-## Game Mechanics
+Open your browser to: **[http://localhost:8000](http://localhost:8000)**
 
-| Element | Description |
-|---------|-------------|
-| **Well** | 2×2 water source at (0,0) with constant moisture |
-| **Obsidian Wall** | Vertical barrier at x=10 blocking moisture flow |
-| **Lichen** | Converts Rock → Soil (requires moisture > 0.1) |
-| **Fern** | Converts Soil → Loam (requires moisture > 0.4) |
+## 🛠 Tech Stack
 
-## Trials
+*   **Backend**: Python (FastAPI, NumPy) - Handles the physics simulation and 20x20 grid state.
+*   **Frontend**: Vanilla JS / CSS - Visualizes the grid with a clean, dark-mode UI.
+*   **Architecture**: "Hint-Based" AI logic decoupled from the rendering layer.
 
-1. **The Breach** - Get life to the East of the Obsidian Wall
-2. **The Desert Oasis** - Extend moisture from well to (19,19)
+## 🧪 Simulation Rules
 
-## API Endpoints
+*   **Water Source**: A 2x2 "Well" at (0,0) provides infinite moisture.
+*   **Decay**: Moisture decays by **0.70x** per tile on Rock/Soil.
+*   **Loam**: Decays by only **0.95x**, allowing water to travel much further.
+*   **Succession**:
+    1.  **Lichen** (Pioneer): Survives on Rock, dies to create Soil.
+    2.  **Fern** (Stabilizer): Grows on Soil, dies to create Loam.
 
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/state` | GET | Current grid state |
-| `/tick` | POST | Advance simulation |
-| `/seed` | POST | Place a seed |
-| `/reset` | POST | Reset simulation |
-| `/species` | GET | Available species |
+## 📜 License
 
-## Tech Stack
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
-- **Backend**: Python 3.12+ / FastAPI / NumPy
-- **Frontend**: HTML / CSS / JavaScript
+---
+*Created as a Professional Demo Project to explore Agentic AI Coding and Game Design concepts.*
