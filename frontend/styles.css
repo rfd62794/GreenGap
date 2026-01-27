@@ -618,10 +618,118 @@ body.debug-mode .cell {
     font-weight: 600;
 }
 
-.tooltip-status.valid {
+/* Hint level colors */
+.hint-optimal {
     color: var(--success);
 }
 
-.tooltip-status.invalid {
+.tooltip-header.hint-optimal {
+    border-left: 3px solid var(--success);
+    padding-left: 8px;
+}
+
+.hint-risky {
+    color: #f4a259;
+}
+
+.tooltip-header.hint-risky {
+    border-left: 3px solid #f4a259;
+    padding-left: 8px;
+}
+
+.hint-blocked {
     color: var(--warning);
+}
+
+.tooltip-header.hint-blocked {
+    border-left: 3px solid var(--warning);
+    padding-left: 8px;
+}
+
+/* Victory Screen */
+.victory-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.85);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+    animation: fadeIn 0.5s ease;
+}
+
+.victory-card {
+    background: linear-gradient(135deg, var(--bg-card), var(--bg-secondary));
+    border: 2px solid var(--success);
+    border-radius: 20px;
+    padding: 40px;
+    text-align: center;
+    max-width: 400px;
+    box-shadow: 0 0 60px rgba(144, 190, 109, 0.4);
+    animation: victoryPulse 2s infinite;
+}
+
+@keyframes victoryPulse {
+
+    0%,
+    100% {
+        box-shadow: 0 0 40px rgba(144, 190, 109, 0.3);
+    }
+
+    50% {
+        box-shadow: 0 0 80px rgba(144, 190, 109, 0.5);
+    }
+}
+
+.victory-title {
+    font-size: 2rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--success), var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 24px;
+}
+
+.victory-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.victory-stat {
+    background: var(--bg-primary);
+    padding: 16px;
+    border-radius: 12px;
+}
+
+.victory-stat-value {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--accent);
+}
+
+.victory-stat-label {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    margin-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.victory-close {
+    margin-top: 16px;
+    padding: 16px 40px;
+    font-size: 1rem;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
 }
