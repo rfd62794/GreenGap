@@ -52,6 +52,7 @@ async def get_state():
         tick=state["tick"],
         terrain=state["terrain"],
         moisture=state["moisture"],
+        max_reach=state.get("max_reach", 0),
         plants=[PlantInfo(**p) for p in state["plants"]],
         trial=trial_state,  # Include trial info
     )
