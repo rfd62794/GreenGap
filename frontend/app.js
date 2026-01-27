@@ -10,6 +10,8 @@ let selectedSpecies = null;
 let autoTickInterval = null;
 let eventLog = [];
 let debugMode = false; // Debug mode shows moisture values
+let validTiles = []; // Valid placement tiles for ghosting
+let tooltipEl = null; // Tooltip element
 
 // DOM Elements
 const grid = document.getElementById('grid');
@@ -49,10 +51,11 @@ function initGrid() {
 function setupEventListeners() {
     // Seed selection buttons
     document.querySelectorAll('.seed-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', async () => {
             document.querySelectorAll('.seed-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
             selectedSpecies = btn.dataset.species;
+            await updateGhostingOverlay();
         });
     });
 
@@ -260,3 +263,97 @@ function showToast(message, type = 'info') {
         setTimeout(() => toast.remove(), 300);
     }, 3000);
 }
+
+/**
+ * Update ghosting overlay to show valid placement tiles
+ */
+async function updateGhostingOverlay() {
+    // Clear existing ghost classes
+    grid.querySelectorAll('.cell').forEach(cell => {
+        cell.classList.remove('ghost-valid', 'ghost-invalid');
+    });
+
+    if (!selectedSpecies) {
+        validTiles = [];
+        return;
+    }
+
+    try {
+        const response = await fetch(`${API_BASE}/valid_tiles/${selectedSpecies}`);
+        const data = await response.json();
+        validTiles = data.valid_tiles || [];
+
+        // Apply ghost classes
+        grid.querySelectorAll('.cell').forEach(cell => {
+            const x = parseInt(cell.dataset.x);
+            const y = parseInt(cell.dataset.y);
+            const isValid = validTiles.some(t => t.x === x && t.y === y);
+            cell.classList.add(isValid ? 'ghost-valid' : 'ghost-invalid');
+        });
+    } catch (error) {
+        console.error('Failed to fetch valid tiles:', error);
+    }
+}
+
+/**
+ * Create and initialize tooltip element
+ */
+function initTooltip() {
+    tooltipEl = document.createElement('div');
+    tooltipEl.className = 'tile-tooltip';
+    tooltipEl.style.display = 'none';
+    document.body.appendChild(tooltipEl);
+
+    // Add hover listeners to grid cells
+    grid.querySelectorAll('.cell').forEach(cell => {
+        cell.addEventListener('mouseenter', handleCellHover);
+        cell.addEventListener('mouseleave', () => {
+            tooltipEl.style.display = 'none';
+        });
+    });
+}
+
+/**
+ * Handle cell hover for tooltip
+ */
+async function handleCellHover(e) {
+    if (!selectedSpecies) return;
+
+    const cell = e.target.closest('.cell');
+    if (!cell) return;
+
+    const x = parseInt(cell.dataset.x);
+    const y = parseInt(cell.dataset.y);
+
+    try {
+        const response = await fetch(`${API_BASE}/tile/${x}/${y}/${selectedSpecies}`);
+        const status = await response.json();
+
+        tooltipEl.innerHTML = `
+            <div class="tooltip-header">${status.terrain}</div>
+            <div class="tooltip-row">
+                <span>Moisture:</span>
+                <span>${status.moisture?.toFixed(2) || '0.00'}</span>
+            </div>
+            <div class="tooltip-row">
+                <span>Required:</span>
+                <span>${status.moisture_requirement?.toFixed(1) || '?'}</span>
+            </div>
+            ${status.has_plant ? `<div class="tooltip-row"><span>Plant:</span><span>${status.has_plant}</span></div>` : ''}
+            <div class="tooltip-status ${status.valid ? 'valid' : 'invalid'}">
+                ${status.reason}
+            </div>
+        `;
+
+        // Position tooltip near cursor
+        const rect = cell.getBoundingClientRect();
+        tooltipEl.style.left = `${rect.right + 10}px`;
+        tooltipEl.style.top = `${rect.top}px`;
+        tooltipEl.style.display = 'block';
+    } catch (error) {
+        console.error('Failed to fetch tile status:', error);
+    }
+}
+
+// Initialize tooltip after grid is ready
+setTimeout(initTooltip, 100);
