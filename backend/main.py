@@ -126,20 +126,7 @@ app.mount("/static", StaticFiles(directory=frontend_path), name="static")
 async def read_root():
     return FileResponse(os.path.join(frontend_path, "index.html"))
 
-    
-    species_list = []
-    for species_id in SPECIES_REGISTRY:
-        s = get_species(species_id)
-        species_list.append({
-            "id": s.species_id,
-            "name": s.name,
-            "target_terrain": s.target_terrain,
-            "growth_requirement": s.growth_requirement,
-            "action_ticks": s.action_ticks,
-            "tier": s.tier,
-            "longevity": s.longevity,
-        })
-    return {"species": species_list}
+
 
 
 @app.get("/tile/{x}/{y}/{species_id}")
