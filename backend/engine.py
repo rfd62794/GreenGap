@@ -48,8 +48,15 @@ class Simulation:
         # 0=Rock, 1=Soil, 2=Loam, 3=Obsidian
         self.terrain = np.zeros((self.GRID_SIZE, self.GRID_SIZE), dtype=np.int32)
         
-        # Hard-code Obsidian wall at x=10
-        self.terrain[self.OBSIDIAN_X, :] = TerrainType.OBSIDIAN
+        if self.trials.current_stage == 3:
+            # Stage 3: The Siphon (5x5 Obsidian Block in center)
+            # Center at (10,10), size 5 -> range 8-12
+            for x in range(8, 13):
+                for y in range(8, 13):
+                    self.terrain[x, y] = TerrainType.OBSIDIAN
+        else:
+            # Stage 1 & 2: Obsidian Wall at x=10
+            self.terrain[self.OBSIDIAN_X, :] = TerrainType.OBSIDIAN
         
         # Layer B: Moisture (float matrix)
         self.moisture = np.zeros((self.GRID_SIZE, self.GRID_SIZE), dtype=np.float64)
@@ -295,19 +302,22 @@ class Simulation:
         
         # Check if already occupied - but allow displacement by higher-tier plants
         existing_plant = self.plants.get((x, y))
+        organic = self.organic_matter[x, y]
+        
         if existing_plant:
             if plant.can_displace(existing_plant):
                 # Higher tier plant displaces lower tier
                 terrain = self.terrain[x, y]
                 moisture = self.moisture[x, y]
-                if plant.can_grow(terrain, moisture):
+                if plant.can_grow(terrain, moisture, organic):
                     self.plants[(x, y)] = plant
                     return True, f"{plant.name} displaces {existing_plant.name} at ({x}, {y})"
                 else:
                     terrain_name = TerrainType(terrain).name
+                    effective_req = max(0.05, plant.growth_requirement - organic)
                     return False, (
                         f"{plant.name} cannot grow on {terrain_name} "
-                        f"(needs moisture {plant.growth_requirement:.1f}, current: {moisture:.2f})"
+                        f"(needs moisture {effective_req:.2f}, current: {moisture:.2f})"
                     )
             else:
                 return False, f"Location ({x}, {y}) occupied by {existing_plant.name}"
@@ -322,7 +332,7 @@ class Simulation:
             return True, f"Planted {plant.name} on Obsidian at ({x}, {y})"
         
         # Generate helpful error messages based on failure reason
-        if not plant.can_grow(terrain, moisture):
+        if not plant.can_grow(terrain, moisture, organic):
             terrain_name = TerrainType(terrain).name
             target_name = TerrainType(plant.target_terrain).name
             

@@ -57,6 +57,21 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 
+## 📦 Release Notes: v1.0 "The Xylem Update"
+
+The first official release of GreenGap marks the transition from a physics sandbox to a structured ecological puzzle game.
+
+### Features
+-   **3-Stage Campaign**: From basic conductivity to "The Siphon" - a complex pathfinding challenge.
+-   **Mechanical Gating**: Progress is locked behind mastery of specific mechanics (e.g., Soil Creation).
+-   **Organic Matter**: A "Hidden Depth" mechanic where dead Lichen buffs future growth.
+-   **Efficiency Metrics**: Real-time "Max Reach" tracking to visualize your bio-circuit.
+
+### Technical Highlights
+-   **Correctness Verified**: Balance regression tests ensure the Obsidian Wall is mathematically unreachable without biological intervention (0.70 decay).
+-   **Headless Runner**: Automated CLI agent for verifying solvability at high speed.
+-   **Architecture**: Strict separation of Physics (Engine) and Biology (Strategy Pattern), fully documented in `docs/ARCHITECTURE.md`.
+
 ## 🏗 Architecture
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for a deep dive into the Engine/View separation.

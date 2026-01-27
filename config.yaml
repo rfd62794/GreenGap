@@ -62,16 +62,16 @@ stages:
     
   3:
     name: "The Siphon"
-    description: "Build a living water circuit to the far corner"
+    description: "Build a living water circuit around the Dead Zone to the far target"
     goal_type: "moisture_reach"
-    target_x: 15
+    target_x: 18
     target_y: 10
     target_moisture: 0.1
     unlocked_species: ["lichen", "fern"]
-    max_ticks: 400
-    victory_message: "A living highway of water! The Xylem flows."
-    hint_on_reveal: "Loam acts as a biological wire - chain them together."
-    fail_hint: "Water fades the further it travels. Loam extends its reach."
+    max_ticks: 600
+    victory_message: "SYSTEM STABLE: Xylem Circuit Complete. You have successfully chained biological matter to extend the Well's reach beyond physical limits. This is GreenGap: Biology bridging the gap where Physics fails."
+    hint_on_reveal: "The center is dead rock. Go around."
+    fail_hint: "Water fades. Build a continuous chain of Loam around the obstacle."
 
 # Debug settings
 debug:

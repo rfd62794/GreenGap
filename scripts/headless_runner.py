@@ -64,8 +64,8 @@ def get_frontier_tiles(sim: Simulation, min_moisture: float = 0.1) -> list[tuple
     for x in range(sim.GRID_SIZE):
         for y in range(sim.GRID_SIZE):
             if sim.moisture[x, y] >= min_moisture:
-                # Check if this is Rock (plantable for lichen)
-                if sim.terrain[x, y] == TerrainType.ROCK:
+                # Check if this is Rock or Obsidian (plantable for lichen)
+                if sim.terrain[x, y] in [TerrainType.ROCK, TerrainType.OBSIDIAN]:
                     if (x, y) not in sim.plants:
                         frontier.append((x, y))
     
