@@ -39,6 +39,32 @@ class Simulation:
         
         # Trial Manager for stage progression
         self.trials = TrialManager.from_config(self.config.raw_config)
+
+        # Inject config values into plant species (Strategy Pattern bridge)
+        # This ensures plants.py defaults are overridden by config.yaml
+        from .plants import SPECIES_REGISTRY, get_species
+        
+        # Helper to create configured factory
+        def create_configured_factory(original_factory, config_data):
+            def factory():
+                species = original_factory()
+                # Override with config values
+                if "moisture_requirement" in config_data:
+                    species.growth_requirement = config_data["moisture_requirement"]
+                if "action_ticks" in config_data:
+                    species.action_ticks = config_data["action_ticks"]
+                if "spread_rate" in config_data:
+                    species.spread_rate = config_data["spread_rate"]
+                return species
+            return factory
+
+        # Apply overrides
+        if hasattr(self.config, "species"):
+            for species_id, data in self.config.species.items():
+                if species_id in SPECIES_REGISTRY:
+                    original_factory = SPECIES_REGISTRY[species_id]
+                    SPECIES_REGISTRY[species_id] = create_configured_factory(original_factory, data)
+
     
     def reset(self):
         """Reset simulation to initial state."""
