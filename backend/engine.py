@@ -173,7 +173,42 @@ class Simulation:
         # 2. Process plant lifecycle
         self._process_plants()
         
+        # 3. Capture analytics at intervals
+        if self.tick_count % self.ANALYTICS_INTERVAL == 0:
+            self._capture_analytics()
+        
         return self.events
+    
+    def _capture_analytics(self):
+        """Capture world state snapshot for balance analysis."""
+        terrain_counts = {
+            "rock": int((self.terrain == TerrainType.ROCK).sum()),
+            "soil": int((self.terrain == TerrainType.SOIL).sum()),
+            "loam": int((self.terrain == TerrainType.LOAM).sum()),
+            "obsidian": int((self.terrain == TerrainType.OBSIDIAN).sum()),
+        }
+        
+        moisture_mask = self.moisture > 0.1
+        moisture_reach = 0
+        for x in range(self.GRID_SIZE):
+            if moisture_mask[x, :].any():
+                moisture_reach = x
+        
+        plant_counts = {}
+        for plant in self.plants.values():
+            plant_counts[plant.species_id] = plant_counts.get(plant.species_id, 0) + 1
+        
+        self.analytics_log.append({
+            "tick": self.tick_count,
+            "terrain": terrain_counts,
+            "moisture_reach": moisture_reach,
+            "plants": plant_counts,
+            "total_plants": len(self.plants),
+        })
+    
+    def get_analytics(self) -> list[dict]:
+        """Get analytics log for balance analysis."""
+        return self.analytics_log
     
     def place_seed(self, x: int, y: int, species_id: str) -> tuple[bool, str]:
         """
