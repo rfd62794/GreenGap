@@ -492,7 +492,7 @@ function showVictory(stats, stageInfo) {
             </div>
             ${nextHint}
             
-            <button class="btn btn-primary victory-close" onclick="this.closest('.victory-overlay').remove(); window.victoryShown = false;">
+            <button class="btn btn-primary victory-close" onclick="this.closest('.victory-overlay').remove(); window.victoryShown = false; reset();">
                 Continue to Next Stage
             </button>
         </div>
