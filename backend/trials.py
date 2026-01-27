@@ -139,6 +139,20 @@ class TrialManager:
         
         return False, ""
     
+    def check_failure(self, tick_count: int) -> tuple[bool, str]:
+        """
+        Check if current stage failure condition is met (timeout).
+        Returns (is_failure, hint).
+        """
+        stage = self.get_current_stage()
+        if not stage:
+            return False, ""
+            
+        if tick_count > stage.max_ticks:
+            return True, stage.fail_hint or "You ran out of time! Try optimising your placement."
+            
+        return False, ""
+    
     def advance_stage(self) -> tuple[bool, str]:
         """
         Advance to the next stage.

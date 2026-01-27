@@ -224,6 +224,7 @@ class Simulation:
         # 4. Check stage victory condition
         stage_result = None
         is_victory, victory_msg = self.trials.check_victory(self.terrain, self.moisture)
+        
         if is_victory and not self.trials.victory_shown:
             self.trials.victory_shown = True
             advanced, next_hint = self.trials.advance_stage()
@@ -235,6 +236,18 @@ class Simulation:
                 "new_stage": self.trials.current_stage if advanced else None,
             }
             self.events.append(f"STAGE COMPLETE: {victory_msg}")
+        
+        # 5. Check failure condition (only if not victorious)
+        elif not is_victory and not self.trials.victory_shown:
+            is_failure, fail_hint = self.trials.check_failure(self.tick_count)
+            if is_failure:
+                stage_result = {
+                    "victory": False,
+                    "failure": True,
+                    "message": "Trial Failed",
+                    "hint": fail_hint,
+                }
+                self.events.append(f"TRIAL FAILED: {fail_hint}")
         
         return self.events, stage_result
     
