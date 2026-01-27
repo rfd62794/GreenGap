@@ -397,6 +397,8 @@ class Simulation:
         terrain_name = TerrainType(terrain).name
         existing_plant = self.plants.get((x, y))
         
+        try:
+            species = get_species(species_id)
         except ValueError:
             return {"valid": False, "reason": "Unknown species"}
         
