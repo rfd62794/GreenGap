@@ -234,6 +234,14 @@ async function tick() {
                 stage: data.stage_result.new_stage || (trial.current_stage + 1)
             }, data.stage_result);
         }
+        else if (data.stage_result && data.stage_result.failure) {
+            // Stop auto-tick if running
+            if (autoTickInterval) {
+                document.getElementById('auto-tick').click();
+            }
+
+            showFailure(data.stage_result);
+        }
 
         fetchState();
     } catch (error) {
