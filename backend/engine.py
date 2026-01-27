@@ -156,10 +156,11 @@ class Simulation:
                     # Decay factor depends on terrain type
                     decay = self.LOAM_DECAY if self.terrain[x, y] == TerrainType.LOAM else self.STANDARD_DECAY
                     
-                    # New moisture = max of (current decayed, neighbor average decayed)
-                    avg_neighbor = sum(neighbor_moisture) / len(neighbor_moisture)
+                    # New moisture = max of (current decayed, max neighbor decayed)
+                    # Use MAX to allow linear flow (piping), not AVG (dilution)
+                    max_neighbor = max(neighbor_moisture)
                     current_decayed = self.moisture[x, y] * decay
-                    neighbor_contribution = avg_neighbor * decay
+                    neighbor_contribution = max_neighbor * decay
                     
                     new_moisture[x, y] = max(current_decayed, neighbor_contribution)
                 else:
