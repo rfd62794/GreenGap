@@ -104,5 +104,38 @@ async def list_species():
             "target_terrain": s.target_terrain,
             "growth_requirement": s.growth_requirement,
             "action_ticks": s.action_ticks,
+            "tier": s.tier,
+            "longevity": s.longevity,
         })
     return {"species": species_list}
+
+
+@app.get("/tile/{x}/{y}/{species_id}")
+async def get_tile_status(x: int, y: int, species_id: str):
+    """
+    Get detailed tile status for placement validation.
+    Used by frontend for ghosting UI and tooltips.
+    """
+    if simulation is None:
+        raise HTTPException(status_code=500, detail="Simulation not initialized")
+    
+    return simulation.get_tile_status(x, y, species_id)
+
+
+@app.get("/valid_tiles/{species_id}")
+async def get_valid_tiles(species_id: str):
+    """
+    Get all valid tiles for a species (for ghosting overlay).
+    Returns list of {x, y, valid, reason} for each cell.
+    """
+    if simulation is None:
+        raise HTTPException(status_code=500, detail="Simulation not initialized")
+    
+    valid_tiles = []
+    for x in range(simulation.GRID_SIZE):
+        for y in range(simulation.GRID_SIZE):
+            status = simulation.get_tile_status(x, y, species_id)
+            if status.get("valid"):
+                valid_tiles.append({"x": x, "y": y})
+    
+    return {"species_id": species_id, "valid_tiles": valid_tiles}
