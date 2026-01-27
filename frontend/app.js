@@ -219,6 +219,22 @@ async function tick() {
             data.events.forEach(event => addEvent(event));
         }
 
+        // Check for stage completion
+        if (data.stage_result && data.stage_result.victory) {
+            // Stop auto-tick if running
+            if (autoTickInterval) {
+                document.getElementById('auto-tick').click();
+            }
+
+            showVictory({
+                ticks: simulationTick,
+                plants: document.querySelectorAll('.has-plant').length,
+                soilCreated: document.querySelectorAll('[data-terrain="1"]').length,
+                loamCreated: document.querySelectorAll('[data-terrain="2"]').length,
+                stage: data.stage_result.new_stage || (trial.current_stage + 1)
+            }, data.stage_result);
+        }
+
         fetchState();
     } catch (error) {
         showToast('Failed to advance simulation', 'error');
@@ -387,17 +403,49 @@ async function handleCellHover(e) {
 setTimeout(initTooltip, 100);
 
 /**
- * Show victory screen with stats
+ * Update trial/stage UI elements
  */
-function showVictory(stats) {
+function updateTrialUI(trial) {
+    const titleEl = document.querySelector('.trial-title');
+    const descEl = document.querySelector('.trial-desc');
+
+    if (titleEl) titleEl.textContent = `Stage ${trial.current_stage}: ${trial.stage_name}`;
+    if (descEl) descEl.textContent = trial.stage_description;
+
+    // Lock/Unlock seeds
+    document.querySelectorAll('.seed-btn').forEach(btn => {
+        const species = btn.dataset.species;
+        if (trial.unlocked_species.includes(species)) {
+            btn.classList.remove('locked');
+            btn.disabled = false;
+        } else {
+            btn.classList.add('locked');
+            btn.disabled = true;
+            if (btn.classList.contains('active')) {
+                btn.classList.remove('active');
+                selectedSpecies = null;
+            }
+        }
+    });
+}
+
+/**
+ * Show victory/stage complete screen
+ */
+function showVictory(stats, stageInfo) {
     const overlay = document.createElement('div');
     overlay.className = 'victory-overlay';
 
     const efficiency = Math.round((stats.soilCreated + stats.loamCreated * 2) / Math.max(stats.ticks, 1) * 100);
+    const title = stageInfo ? `STAGE COMPLETE` : 'VICTORY';
+    const message = stageInfo ? stageInfo.message : 'Simulation Goal Reached';
+    const nextHint = stageInfo && stageInfo.next_hint ? `<div style="margin-top:16px; font-style:italic; color:#fff;">${stageInfo.next_hint}</div>` : '';
 
     overlay.innerHTML = `
         <div class="victory-card">
-            <div class="victory-title">🌿 BREACH COMPLETE 🌿</div>
+            <div class="victory-title">${title}</div>
+            <div style="margin-bottom: 20px; color: var(--text-primary);">${message}</div>
+            
             <div class="victory-stats">
                 <div class="victory-stat">
                     <div class="victory-stat-value">${stats.ticks}</div>
@@ -416,14 +464,18 @@ function showVictory(stats) {
                     <div class="victory-stat-label">Loam Created</div>
                 </div>
             </div>
+            
             <div style="color: var(--accent); margin-bottom: 16px;">
                 Water Efficiency: ${efficiency}%
             </div>
+            ${nextHint}
+            
             <button class="btn btn-primary victory-close" onclick="this.closest('.victory-overlay').remove(); window.victoryShown = false;">
-                Continue Playing
+                Continue to Next Stage
             </button>
         </div>
     `;
 
     document.body.appendChild(overlay);
 }
+
