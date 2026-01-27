@@ -33,22 +33,49 @@ species:
     action_ticks: 5
     spread_rate: 0.15
 
-# Balance testing scenarios
-trials:
-  breach:
+# Staged Trial Progression (Mechanical Gating)
+stages:
+  1:
+    name: "Conductivity"
+    description: "Learn how water flows through the world"
+    goal_type: "moisture_reach"
+    target_x: 5
+    target_moisture: 0.1
+    unlocked_species: ["lichen"]
+    max_ticks: 100
+    victory_message: "Water finds a way! But it fades quickly..."
+    hint_on_reveal: "Place Lichen near the Well to begin."
+    next_unlock: "Now try the Fern - it needs more water but creates Loam."
+    
+  2:
     name: "The Breach"
-    description: "Get life to the East of the Obsidian Wall"
-    target_x: 15
+    description: "Crack through the Obsidian barrier"
+    goal_type: "terrain_at"
+    target_x: 10
+    target_y: 0
+    target_terrain: 1  # Soil (breached)
+    unlocked_species: ["lichen", "fern"]
     max_ticks: 200
-
-  long_march:
-    name: "The Long March"
-    description: "Extend moisture to the far corner"
-    target_position: [19, 19]
-    max_ticks: 500
+    victory_message: "The wall crumbles! Life finds a way through."
+    hint_on_reveal: "Obsidian blocks everything - except Lichen's acid."
+    next_unlock: "Ferns create Loam, which holds water better."
+    
+  3:
+    name: "The Siphon"
+    description: "Build a living water circuit to the far corner"
+    goal_type: "moisture_reach"
+    target_x: 15
+    target_y: 10
+    target_moisture: 0.1
+    unlocked_species: ["lichen", "fern"]
+    max_ticks: 400
+    victory_message: "A living highway of water! The Xylem flows."
+    hint_on_reveal: "Loam acts as a biological wire - chain them together."
+    fail_hint: "Water fades the further it travels. Loam extends its reach."
 
 # Debug settings
 debug:
   show_moisture_values: false
   log_events: true
-  seed_randomness: true  # Set false for reproducible tests
+  seed_randomness: true
+  start_stage: 1  # Override to skip ahead during testing  # Set false for reproducible tests

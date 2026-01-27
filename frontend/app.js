@@ -131,11 +131,16 @@ async function fetchState() {
  * Render the grid state
  */
 function renderState(state) {
-    const { tick, terrain, moisture, plants } = state;
+    const { tick, terrain, moisture, plants, trial } = state;
 
     // Update stats
     tickCountEl.textContent = tick;
     plantCountEl.textContent = plants.length;
+
+    // Update trial/stage info
+    if (trial) {
+        updateTrialUI(trial);
+    }
 
     // Check for victory (moisture reached the goal)
     // Goal is any cell past the wall, let's use (11, any) as breach indicator

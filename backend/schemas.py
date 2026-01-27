@@ -3,7 +3,7 @@ Pydantic models for API request/response schemas.
 """
 
 from pydantic import BaseModel, Field
-from typing import Optional
+from typing import Optional, Any
 
 
 class SeedRequest(BaseModel):
@@ -28,12 +28,14 @@ class GridState(BaseModel):
     terrain: list[list[int]] = Field(..., description="20x20 terrain matrix")
     moisture: list[list[float]] = Field(..., description="20x20 moisture matrix")
     plants: list[PlantInfo] = Field(default_factory=list, description="Active plants")
+    trial: Optional[dict] = Field(default=None, description="Current trial/stage state")
 
 
 class TickResponse(BaseModel):
     """Response after advancing simulation."""
     tick: int
     events: list[str] = Field(default_factory=list, description="Events that occurred")
+    stage_result: Optional[dict] = Field(default=None, description="Stage completion info")
 
 
 class SeedResponse(BaseModel):
@@ -42,3 +44,4 @@ class SeedResponse(BaseModel):
     message: str
     x: Optional[int] = None
     y: Optional[int] = None
+

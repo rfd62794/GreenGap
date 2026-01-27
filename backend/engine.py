@@ -9,6 +9,7 @@ import random
 
 from .plants import Species, TerrainType, get_species, SPECIES_REGISTRY
 from .config import get_config, Config
+from .trials import TrialManager
 
 
 class Simulation:
@@ -35,6 +36,9 @@ class Simulation:
 
         # Analytics tracking
         self.analytics_log: list[dict] = []
+        
+        # Trial Manager for stage progression
+        self.trials = TrialManager.from_config(self.config.raw_config)
     
     def reset(self):
         """Reset simulation to initial state."""
@@ -199,10 +203,10 @@ class Simulation:
                         )
                         break
     
-    def step(self) -> list[str]:
+    def step(self) -> tuple[list[str], dict | None]:
         """
         Run one simulation tick.
-        Returns list of events that occurred.
+        Returns (events, stage_result) where stage_result is dict if stage completed.
         """
         self.events = []
         self.tick_count += 1
@@ -217,7 +221,22 @@ class Simulation:
         if self.tick_count % self.ANALYTICS_INTERVAL == 0:
             self._capture_analytics()
         
-        return self.events
+        # 4. Check stage victory condition
+        stage_result = None
+        is_victory, victory_msg = self.trials.check_victory(self.terrain, self.moisture)
+        if is_victory and not self.trials.victory_shown:
+            self.trials.victory_shown = True
+            advanced, next_hint = self.trials.advance_stage()
+            stage_result = {
+                "victory": True,
+                "message": victory_msg,
+                "next_hint": next_hint,
+                "advanced": advanced,
+                "new_stage": self.trials.current_stage if advanced else None,
+            }
+            self.events.append(f"STAGE COMPLETE: {victory_msg}")
+        
+        return self.events, stage_result
     
     def _capture_analytics(self):
         """Capture world state snapshot for balance analysis."""

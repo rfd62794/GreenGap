@@ -47,11 +47,13 @@ async def get_state():
         raise HTTPException(status_code=500, detail="Simulation not initialized")
     
     state = simulation.get_state()
+    trial_state = simulation.trials.get_state()
     return GridState(
         tick=state["tick"],
         terrain=state["terrain"],
         moisture=state["moisture"],
         plants=[PlantInfo(**p) for p in state["plants"]],
+        trial=trial_state,  # Include trial info
     )
 
 
@@ -61,8 +63,12 @@ async def tick():
     if simulation is None:
         raise HTTPException(status_code=500, detail="Simulation not initialized")
     
-    events = simulation.step()
-    return TickResponse(tick=simulation.tick_count, events=events)
+    events, stage_result = simulation.step()
+    return TickResponse(
+        tick=simulation.tick_count,
+        events=events,
+        stage_result=stage_result,
+    )
 
 
 @app.post("/seed", response_model=SeedResponse)
