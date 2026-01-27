@@ -231,6 +231,12 @@ class Simulation:
         if not (0 <= x < self.GRID_SIZE and 0 <= y < self.GRID_SIZE):
             return False, f"Invalid coordinates ({x}, {y})"
         
+        # Get species first (need it for displacement check)
+        try:
+            plant = get_species(species_id)
+        except ValueError as e:
+            return False, str(e)
+        
         # Check if already occupied - but allow displacement by higher-tier plants
         existing_plant = self.plants.get((x, y))
         if existing_plant:
@@ -249,12 +255,6 @@ class Simulation:
                     )
             else:
                 return False, f"Location ({x}, {y}) occupied by {existing_plant.name}"
-        
-        # Get species
-        try:
-            plant = get_species(species_id)
-        except ValueError as e:
-            return False, str(e)
         
         # Check if plant can grow here
         terrain = self.terrain[x, y]
