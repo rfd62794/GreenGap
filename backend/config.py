@@ -29,7 +29,8 @@ class SimulationConfig:
     well_position: tuple[int, int] = (0, 0)
     well_size: int = 2
     obsidian_wall_x: int = 10
-    moisture_decay_default: float = 0.75
+    moisture_decay_rock: float = 0.50
+    moisture_decay_soil: float = 0.75
     moisture_decay_loam: float = 0.95
     analytics_interval: int = 50
 
@@ -124,7 +125,8 @@ class Config:
             well_position=(well_pos[0], well_pos[1]),
             well_size=sim_data.get("well_size", 2),
             obsidian_wall_x=sim_data.get("obsidian_wall_x", 10),
-            moisture_decay_default=sim_data.get("moisture_decay_default", 0.75),
+            moisture_decay_rock=sim_data.get("moisture_decay_rock", 0.50),
+            moisture_decay_soil=sim_data.get("moisture_decay_soil", 0.75),
             moisture_decay_loam=sim_data.get("moisture_decay_loam", 0.95),
             analytics_interval=sim_data.get("analytics_interval", 50),
         )

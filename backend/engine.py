@@ -30,7 +30,8 @@ class Simulation:
         self.WELL_POSITION = sim.well_position
         self.WELL_SIZE = sim.well_size
         self.OBSIDIAN_X = sim.obsidian_wall_x
-        self.STANDARD_DECAY = sim.moisture_decay_default
+        self.ROCK_DECAY = sim.moisture_decay_rock
+        self.SOIL_DECAY = sim.moisture_decay_soil
         self.LOAM_DECAY = sim.moisture_decay_loam
         self.ANALYTICS_INTERVAL = sim.analytics_interval
 
@@ -154,7 +155,12 @@ class Simulation:
                 # Calculate new moisture value
                 if neighbor_moisture:
                     # Decay factor depends on terrain type
-                    decay = self.LOAM_DECAY if self.terrain[x, y] == TerrainType.LOAM else self.STANDARD_DECAY
+                    if self.terrain[x, y] == TerrainType.LOAM:
+                        decay = self.LOAM_DECAY
+                    elif self.terrain[x, y] == TerrainType.SOIL:
+                        decay = self.SOIL_DECAY
+                    else:
+                        decay = self.ROCK_DECAY
                     
                     # New moisture = max of (current decayed, max neighbor decayed)
                     # Use MAX to allow linear flow (piping), not AVG (dilution)
