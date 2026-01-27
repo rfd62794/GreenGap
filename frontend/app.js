@@ -137,6 +137,29 @@ function renderState(state) {
     tickCountEl.textContent = tick;
     plantCountEl.textContent = plants.length;
 
+    // Check for victory (moisture reached the goal)
+    // Goal is any cell past the wall, let's use (11, any) as breach indicator
+    const goalX = 11;
+    let victoryReached = false;
+    for (let y = 0; y < 20; y++) {
+        if (moisture[goalX][y] >= 0.1) {
+            victoryReached = true;
+            break;
+        }
+    }
+
+    if (victoryReached && !window.victoryShown) {
+        window.victoryShown = true;
+        setTimeout(() => {
+            showVictory({
+                ticks: tick,
+                plants: plants.length,
+                soilCreated: terrain.flat().filter(t => t === 1).length,
+                loamCreated: terrain.flat().filter(t => t === 2).length,
+            });
+        }, 500);
+    }
+
     // Build plant lookup
     const plantMap = {};
     plants.forEach(p => {
@@ -357,3 +380,45 @@ async function handleCellHover(e) {
 
 // Initialize tooltip after grid is ready
 setTimeout(initTooltip, 100);
+
+/**
+ * Show victory screen with stats
+ */
+function showVictory(stats) {
+    const overlay = document.createElement('div');
+    overlay.className = 'victory-overlay';
+
+    const efficiency = Math.round((stats.soilCreated + stats.loamCreated * 2) / Math.max(stats.ticks, 1) * 100);
+
+    overlay.innerHTML = `
+        <div class="victory-card">
+            <div class="victory-title">🌿 BREACH COMPLETE 🌿</div>
+            <div class="victory-stats">
+                <div class="victory-stat">
+                    <div class="victory-stat-value">${stats.ticks}</div>
+                    <div class="victory-stat-label">Ticks</div>
+                </div>
+                <div class="victory-stat">
+                    <div class="victory-stat-value">${stats.plants}</div>
+                    <div class="victory-stat-label">Biomass</div>
+                </div>
+                <div class="victory-stat">
+                    <div class="victory-stat-value">${stats.soilCreated}</div>
+                    <div class="victory-stat-label">Soil Created</div>
+                </div>
+                <div class="victory-stat">
+                    <div class="victory-stat-value">${stats.loamCreated}</div>
+                    <div class="victory-stat-label">Loam Created</div>
+                </div>
+            </div>
+            <div style="color: var(--accent); margin-bottom: 16px;">
+                Water Efficiency: ${efficiency}%
+            </div>
+            <button class="btn btn-primary victory-close" onclick="this.closest('.victory-overlay').remove(); window.victoryShown = false;">
+                Continue Playing
+            </button>
+        </div>
+    `;
+
+    document.body.appendChild(overlay);
+}

@@ -50,6 +50,9 @@ class Simulation:
         # Layer B: Moisture (float matrix)
         self.moisture = np.zeros((self.GRID_SIZE, self.GRID_SIZE), dtype=np.float64)
         
+        # Layer C: Organic Matter (float matrix) - Lichen buff for Ferns
+        self.organic_matter = np.zeros((self.GRID_SIZE, self.GRID_SIZE), dtype=np.float64)
+        
         # Set initial well moisture
         self._fill_well()
         
@@ -66,6 +69,28 @@ class Simulation:
                 x, y = self.WELL_POSITION[0] + dx, self.WELL_POSITION[1] + dy
                 if 0 <= x < self.GRID_SIZE and 0 <= y < self.GRID_SIZE:
                     self.moisture[x, y] = 1.0
+    
+    # WorldView protocol implementation (for plant biology decoupling)
+    def get_terrain(self, x: int, y: int) -> TerrainType:
+        return TerrainType(self.terrain[x, y])
+    
+    def set_terrain(self, x: int, y: int, terrain: TerrainType) -> None:
+        self.terrain[x, y] = terrain
+    
+    def get_moisture(self, x: int, y: int) -> float:
+        return float(self.moisture[x, y])
+    
+    def get_organic_matter(self, x: int, y: int) -> float:
+        return float(self.organic_matter[x, y])
+    
+    def add_organic_matter(self, x: int, y: int, amount: float) -> None:
+        self.organic_matter[x, y] = min(0.2, self.organic_matter[x, y] + amount)  # Cap at 0.2
+    
+    def has_plant(self, x: int, y: int) -> bool:
+        return (x, y) in self.plants
+    
+    def get_grid_size(self) -> int:
+        return self.GRID_SIZE
     
     def _diffuse_moisture(self):
         """

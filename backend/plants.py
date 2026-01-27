@@ -1,10 +1,15 @@
 """
 Plant species definitions for GreenGap ecological simulation.
 Each plant is a state-machine with growth requirements and environmental effects.
+
+Architecture: "Behavior as Data" pattern
+- Physics (engine.py): Moisture diffusion, terrain state
+- Biology (plants.py): What happens when plants tick/mature/expire
 """
 
 from dataclasses import dataclass, field
 from enum import IntEnum
+from typing import Protocol, Callable, Any
 
 
 class TerrainType(IntEnum):
@@ -15,9 +20,23 @@ class TerrainType(IntEnum):
     OBSIDIAN = 3   # Blocks all moisture flow
 
 
+class WorldView(Protocol):
+    """
+    Abstraction for engine access. Plants interact through this interface.
+    This allows testing without full simulation and keeps biology decoupled.
+    """
+    def get_terrain(self, x: int, y: int) -> TerrainType: ...
+    def set_terrain(self, x: int, y: int, terrain: TerrainType) -> None: ...
+    def get_moisture(self, x: int, y: int) -> float: ...
+    def get_organic_matter(self, x: int, y: int) -> float: ...
+    def add_organic_matter(self, x: int, y: int, amount: float) -> None: ...
+    def has_plant(self, x: int, y: int) -> bool: ...
+    def get_grid_size(self) -> int: ...
+
+
 @dataclass
 class Species:
-    """Base class for plant species."""
+    """Base class for plant species with behavior-as-data pattern."""
     name: str
     species_id: str
     target_terrain: TerrainType      # What terrain this plant grows on
@@ -27,18 +46,24 @@ class Species:
     result_terrain: TerrainType      # What terrain this plant creates
     tier: int = 1                    # Succession tier (higher can displace lower)
     longevity: int = 0               # Ticks after action before expiring (0=immortal)
+    organic_deposit: float = 0.0     # Organic matter left when expiring
     
     # Runtime state
     age: int = field(default=0, repr=False)
-    has_transformed: bool = field(default=False, repr=False)  # Has completed its job
+    has_transformed: bool = field(default=False, repr=False)
     
-    def can_grow(self, terrain: int, moisture: float) -> bool:
-        """Check if this plant can grow at the given location."""
-        return terrain == self.target_terrain and moisture >= self.growth_requirement
+    def can_grow(self, terrain: int, moisture: float, organic_matter: float = 0.0) -> bool:
+        """
+        Check if this plant can grow at the given location.
+        Organic matter reduces moisture requirement (Lichen buff for Ferns).
+        """
+        effective_requirement = max(0.05, self.growth_requirement - organic_matter)
+        return terrain == self.target_terrain and moisture >= effective_requirement
     
-    def can_survive(self, moisture: float) -> bool:
+    def can_survive(self, moisture: float, organic_matter: float = 0.0) -> bool:
         """Check if plant has enough moisture to survive."""
-        return moisture >= self.growth_requirement
+        effective_requirement = max(0.05, self.growth_requirement - organic_matter)
+        return moisture >= effective_requirement
     
     def can_displace(self, other: "Species") -> bool:
         """Check if this species can displace another (higher tier wins)."""
@@ -57,13 +82,51 @@ class Species:
             self.has_transformed = True
             return True
         return False
+    
+    def on_mature(self, world: WorldView, x: int, y: int) -> list[str]:
+        """
+        Behavior when plant matures (reaches action_ticks).
+        Override this to customize what happens when a plant "does its job."
+        Returns list of event messages.
+        """
+        events = []
+        current_terrain = world.get_terrain(x, y)
+        
+        # Default behavior: convert terrain
+        if current_terrain == self.target_terrain or \
+           (self.species_id == "lichen" and current_terrain == TerrainType.OBSIDIAN):
+            world.set_terrain(x, y, self.result_terrain)
+            events.append(
+                f"{self.name} at ({x},{y}) transformed terrain to {TerrainType(self.result_terrain).name}"
+            )
+        
+        return events
+    
+    def on_expire(self, world: WorldView, x: int, y: int) -> list[str]:
+        """
+        Behavior when plant expires (reaches longevity limit).
+        Deposits organic matter to help next generation.
+        """
+        events = []
+        
+        if self.organic_deposit > 0:
+            world.add_organic_matter(x, y, self.organic_deposit)
+            events.append(
+                f"{self.name} at ({x},{y}) decomposed, leaving organic matter"
+            )
+        else:
+            events.append(
+                f"{self.name} at ({x},{y}) completed its lifecycle"
+            )
+        
+        return events
 
 
 # Pre-defined species roster
 def create_lichen() -> Species:
     """Arctic Lichen - The Pioneer.
     Converts Rock to Cracked Soil. Requires minimal moisture.
-    Expires after completing its job, making way for Ferns.
+    Expires after completing its job, leaving organic matter for Ferns.
     """
     return Species(
         name="Arctic Lichen",
@@ -73,8 +136,9 @@ def create_lichen() -> Species:
         action_ticks=3,
         spread_rate=0.1,
         result_terrain=TerrainType.SOIL,
-        tier=1,           # Pioneer tier
-        longevity=5,      # Expires 5 ticks after transforming
+        tier=1,               # Pioneer tier
+        longevity=5,          # Expires 5 ticks after transforming
+        organic_deposit=0.05, # Reduces moisture requirement for next plant
     )
 
 
@@ -108,3 +172,34 @@ def get_species(species_id: str) -> Species:
     if species_id not in SPECIES_REGISTRY:
         raise ValueError(f"Unknown species: {species_id}")
     return SPECIES_REGISTRY[species_id]()
+
+
+def find_spread_target(
+    world: WorldView,
+    x: int,
+    y: int,
+    species: Species,
+) -> tuple[int, int] | None:
+    """
+    Find a valid neighboring tile for plant spreading (DRY helper).
+    Returns (x, y) of target or None if no valid target.
+    """
+    import random
+    
+    grid_size = world.get_grid_size()
+    neighbors = []
+    
+    for dx, dy in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
+        nx, ny = x + dx, y + dy
+        if 0 <= nx < grid_size and 0 <= ny < grid_size:
+            if not world.has_plant(nx, ny):
+                terrain = world.get_terrain(nx, ny)
+                moisture = world.get_moisture(nx, ny)
+                organic = world.get_organic_matter(nx, ny)
+                if species.can_grow(terrain, moisture, organic):
+                    neighbors.append((nx, ny))
+    
+    if neighbors:
+        return random.choice(neighbors)
+    return None
+
