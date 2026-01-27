@@ -745,5 +745,34 @@ body.debug-mode .cell {
 }
 
 .seed-btn.locked .seed-icon {
+
     opacity: 0.3;
+}
+
+/* Failure Modal */
+.failure-card {
+    border: 2px solid var(--warning);
+    box-shadow: 0 0 40px rgba(255, 107, 107, 0.2);
+}
+
+.failure-title {
+    color: var(--warning);
+}
+
+.failure-hint {
+    background: rgba(45, 74, 45, 0.3);
+    border-left: 3px solid var(--accent);
+    padding: 12px;
+    margin: 16px 0;
+    text-align: left;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
+.hint-label {
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 4px;
+    font-size: 0.8rem;
+    text-transform: uppercase;
 }

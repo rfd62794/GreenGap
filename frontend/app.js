@@ -487,3 +487,31 @@ function showVictory(stats, stageInfo) {
     document.body.appendChild(overlay);
 }
 
+/**
+ * Show failure modal
+ */
+function showFailure(stageResult) {
+    const overlay = document.createElement('div');
+    overlay.className = 'victory-overlay failure-overlay';
+
+    overlay.innerHTML = `
+        <div class="victory-card failure-card">
+            <div class="victory-title failure-title">⚠ TRIAL FAILED ⚠</div>
+            <div style="margin-bottom: 20px; color: var(--text-primary);">
+                ${stageResult.message}
+            </div>
+            
+            <div class="failure-hint">
+                <div class="hint-label">HINT:</div>
+                ${stageResult.hint}
+            </div>
+            
+            <button class="btn btn-danger victory-close" onclick="this.closest('.victory-overlay').remove(); reset();">
+                ↺ Try Again
+            </button>
+        </div>
+    `;
+
+    document.body.appendChild(overlay);
+}
+
