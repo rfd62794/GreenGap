@@ -54,9 +54,10 @@ class Simulation:
             for x in range(8, 13):
                 for y in range(8, 13):
                     self.terrain[x, y] = TerrainType.OBSIDIAN
-        else:
-            # Stage 1 & 2: Obsidian Wall at x=10
+        elif self.trials.current_stage == 2:
+            # Stage 2: The Breach (Obsidian Wall at x=10)
             self.terrain[self.OBSIDIAN_X, :] = TerrainType.OBSIDIAN
+        # Stage 1: No wall (Open field for tutorial)
         
         # Layer B: Moisture (float matrix)
         self.moisture = np.zeros((self.GRID_SIZE, self.GRID_SIZE), dtype=np.float64)
