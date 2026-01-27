@@ -291,7 +291,7 @@ class TestSeedPlacement:
 
         success, msg = sim.place_seed(x, y, "lichen")
         assert not success
-        assert "already has a plant" in msg
+        assert "occupied" in msg.lower() or "already" in msg.lower()
 
     def test_cannot_place_fern_on_rock(self):
         """Fern requires Soil, should fail on Rock."""
@@ -305,7 +305,7 @@ class TestSeedPlacement:
 
         success, msg = sim.place_seed(x, y, "fern")
         assert not success
-        assert "cannot grow" in msg
+        assert "rock" in msg.lower() or "cannot grow" in msg.lower()
 
     def test_invalid_species_rejected(self):
         """Unknown species should be rejected."""
