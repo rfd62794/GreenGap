@@ -60,7 +60,7 @@ class Config:
     species: dict[str, SpeciesConfig]
     trials: dict[str, TrialConfig]
     debug: DebugConfig
-    raw_config: dict = field(default_factory=dict)  # For TrialManager
+    raw_config: dict = field(default_factory=dict)  # For StageManager
 
     @classmethod
     def load(cls, path: Optional[Path] = None) -> "Config":
