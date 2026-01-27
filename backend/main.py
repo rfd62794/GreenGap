@@ -99,7 +99,33 @@ async def reset():
 @app.get("/species")
 async def list_species():
     """List available plant species."""
-    from .plants import SPECIES_REGISTRY, get_species
+    if simulation is None:
+        raise HTTPException(status_code=500, detail="Simulation not initialized")
+        
+    return [
+        {
+            "species_id": s.id,
+            "name": s.name,
+            "description": s.description,
+            "cost": s.water_cost,
+        }
+        for s in simulation.registry.list_species()
+    ]
+
+
+# Serve static files (frontend)
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
+import os
+
+# Mount frontend directory
+frontend_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "frontend")
+app.mount("/static", StaticFiles(directory=frontend_path), name="static")
+
+@app.get("/")
+async def read_root():
+    return FileResponse(os.path.join(frontend_path, "index.html"))
+
     
     species_list = []
     for species_id in SPECIES_REGISTRY:
