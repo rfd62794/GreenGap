@@ -17,6 +17,7 @@ let tooltipEl = null; // Tooltip element
 const grid = document.getElementById('grid');
 const tickCountEl = document.getElementById('tick-count');
 const plantCountEl = document.getElementById('plant-count');
+const reachCountEl = document.getElementById('reach-count'); // New DOM element for reach count
 const eventLogEl = document.getElementById('event-log');
 const toastContainer = document.getElementById('toast-container');
 
@@ -136,6 +137,7 @@ function renderState(state) {
     // Update stats
     tickCountEl.textContent = tick;
     plantCountEl.textContent = plants.length;
+    if (reachCountEl) reachCountEl.textContent = state.max_reach || 0;
 
     // Update trial/stage info
     if (trial) {
@@ -391,6 +393,7 @@ async function handleCellHover(e) {
                 <span>Required:</span>
                 <span>${status.moisture_requirement?.toFixed(1) || '?'}</span>
             </div>
+            ${status.organic_matter ? `<div class="tooltip-row" style="color:var(--loam);"><span>Organic:</span><span>YES (-0.05 Req)</span></div>` : ''}
             ${status.has_plant ? `<div class="tooltip-row"><span>Plant:</span><span>${status.has_plant}</span></div>` : ''}
             <div class="tooltip-status hint-${status.hint || 'blocked'}">
                 ${status.valid ? '✓' : '✗'} ${status.reason}

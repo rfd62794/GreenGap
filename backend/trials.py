@@ -13,6 +13,7 @@ from enum import Enum
 class GoalType(Enum):
     MOISTURE_REACH = "moisture_reach"
     TERRAIN_AT = "terrain_at"
+    TERRAIN_COUNT = "terrain_count"
 
 
 @dataclass
@@ -34,6 +35,7 @@ class Stage:
     target_y: int = 0
     target_moisture: float = 0.1
     target_terrain: int = 0
+    target_count: int = 0
     
     @classmethod
     def from_config(cls, number: int, config: dict) -> "Stage":
@@ -53,6 +55,7 @@ class Stage:
             target_y=config.get("target_y", 0),
             target_moisture=config.get("target_moisture", 0.1),
             target_terrain=config.get("target_terrain", 0),
+            target_count=config.get("target_count", 0),
         )
 
 
@@ -116,6 +119,8 @@ class TrialManager:
         if not stage:
             return False, ""
         
+        import numpy as np
+        
         if stage.goal_type == GoalType.MOISTURE_REACH:
             # Check if moisture >= target at target_x (any y)
             x = stage.target_x
@@ -135,6 +140,12 @@ class TrialManager:
             # Check if terrain at target position matches target_terrain
             x, y = stage.target_x, stage.target_y
             if terrain_grid[x, y] == stage.target_terrain:
+                return True, stage.victory_message
+                
+        elif stage.goal_type == GoalType.TERRAIN_COUNT:
+            # Check if total count of specific terrain meets target
+            count = np.count_nonzero(terrain_grid == stage.target_terrain)
+            if count >= stage.target_count:
                 return True, stage.victory_message
         
         return False, ""

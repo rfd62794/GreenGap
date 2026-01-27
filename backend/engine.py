@@ -260,11 +260,7 @@ class Simulation:
             "obsidian": int((self.terrain == TerrainType.OBSIDIAN).sum()),
         }
         
-        moisture_mask = self.moisture > 0.1
-        moisture_reach = 0
-        for x in range(self.GRID_SIZE):
-            if moisture_mask[x, :].any():
-                moisture_reach = x
+        moisture_reach = self._calculate_reach()
         
         plant_counts = {}
         for plant in self.plants.values():
@@ -348,23 +344,35 @@ class Simulation:
     
     def get_state(self) -> dict:
         """Get current simulation state as a dictionary."""
-        plants_list = [
-            {
+        plant_data = []
+        for (x, y), plant in self.plants.items():
+            plant_data.append({
                 "species_id": plant.species_id,
                 "name": plant.name,
                 "age": plant.age,
-                "x": pos[0],
-                "y": pos[1],
-            }
-            for pos, plant in self.plants.items()
-        ]
-        
+                "x": x,
+                "y": y,
+            })
+            
         return {
             "tick": self.tick_count,
             "terrain": self.terrain.tolist(),
             "moisture": self.moisture.tolist(),
-            "plants": plants_list,
+            "max_reach": self._calculate_reach(),
+            "plants": plant_data,
         }
+    
+    def _calculate_reach(self) -> int:
+        """Calculate the furthest x-coordinate reached by moisture > 0.1."""
+        reach = 0
+        grid_size = self.GRID_SIZE
+        # Scan each column to check if any tile has moisture > 0.1
+        # Optimization: start from end? No, just iterate columns.
+        for x in range(grid_size):
+            # Check if any cell in column x has moisture > 0.1
+            if (self.moisture[x, :] > 0.1).any():
+                reach = x
+        return reach
 
     def get_tile_status(self, x: int, y: int, species_id: str) -> dict:
         """
@@ -384,11 +392,13 @@ class Simulation:
         except ValueError:
             return {"valid": False, "reason": "Unknown species"}
         
+        organic = self.organic_matter[x, y]
         result = {
             "x": x,
             "y": y,
             "terrain": terrain_name,
             "moisture": round(moisture, 3),
+            "organic_matter": organic > 0,
             "moisture_requirement": species.growth_requirement,
             "target_terrain": TerrainType(species.target_terrain).name,
             "has_plant": existing_plant.species_id if existing_plant else None,
@@ -397,15 +407,16 @@ class Simulation:
         # Check if planting is valid
         if existing_plant:
             if species.can_displace(existing_plant):
-                if species.can_grow(terrain, moisture):
+                if species.can_grow(terrain, moisture, organic):
                     result["valid"] = True
                     result["hint"] = "optimal"
                     result["reason"] = f"Can displace {existing_plant.name}"
                 else:
                     result["valid"] = False
                     result["hint"] = "blocked"
-                    if moisture < species.growth_requirement:
-                        result["reason"] = f"Too dry ({moisture:.2f} < {species.growth_requirement})"
+                    effective_req = max(0.05, species.growth_requirement - organic)
+                    if moisture < effective_req:
+                        result["reason"] = f"Too dry ({moisture:.2f} < {effective_req:.2f})"
                     else:
                         result["reason"] = f"Wrong terrain (need {result['target_terrain']})"
             else:
@@ -416,13 +427,17 @@ class Simulation:
             result["valid"] = True
             result["hint"] = "optimal"
             result["reason"] = "Crack the wall! Lichen can breach Obsidian."
-        elif species.can_grow(terrain, moisture):
+        elif species.can_grow(terrain, moisture, organic):
             result["valid"] = True
             # Determine hint level based on moisture margin
-            margin = moisture - species.growth_requirement
+            effective_req = max(0.05, species.growth_requirement - organic)
+            margin = moisture - effective_req
             if margin >= 0.2:
                 result["hint"] = "optimal"
-                result["reason"] = "High moisture! Rapid growth predicted."
+                if organic > 0:
+                    result["reason"] = "Organic Matter buff active! Rapid growth."
+                else:
+                    result["reason"] = "High moisture! Rapid growth predicted."
             elif margin >= 0.05:
                 result["hint"] = "risky"
                 result["reason"] = f"Moisture is {moisture:.2f}. Growth possible but spread risk."

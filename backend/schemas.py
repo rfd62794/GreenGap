@@ -27,6 +27,7 @@ class GridState(BaseModel):
     tick: int = Field(..., description="Current simulation tick")
     terrain: list[list[int]] = Field(..., description="20x20 terrain matrix")
     moisture: list[list[float]] = Field(..., description="20x20 moisture matrix")
+    max_reach: int = Field(..., description="Furthest x-coordinate with moisture > 0.1")
     plants: list[PlantInfo] = Field(default_factory=list, description="Active plants")
     trial: Optional[dict] = Field(default=None, description="Current trial/stage state")
 

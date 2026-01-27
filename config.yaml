@@ -36,16 +36,16 @@ species:
 # Staged Trial Progression (Mechanical Gating)
 stages:
   1:
-    name: "Conductivity"
-    description: "Learn how water flows through the world"
-    goal_type: "moisture_reach"
-    target_x: 5
-    target_moisture: 0.1
+    name: "Succession"
+    description: "Create 5 Soil tiles to support complex life"
+    goal_type: "terrain_count"
+    target_terrain: 1  # Soil
+    target_count: 5
     unlocked_species: ["lichen"]
     max_ticks: 100
-    victory_message: "Water finds a way! But it fades quickly..."
-    hint_on_reveal: "Place Lichen near the Well to begin."
-    next_unlock: "Now try the Fern - it needs more water but creates Loam."
+    victory_message: "Succession Unlocked: You have created enough soil to support Forest Ferns!"
+    hint_on_reveal: "Place Lichen near the Well to create Soil."
+    next_unlock: "Ferns are now unlocked. Use them to stabilize moisture."
     
   2:
     name: "The Breach"
