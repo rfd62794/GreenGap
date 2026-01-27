@@ -165,3 +165,31 @@ class TestBalanceConstants:
         
         assert lichen.longevity > 0, "Lichen should have finite longevity for succession!"
         assert fern.longevity == 0, "Fern should be immortal (top of succession chain)!"
+
+    def test_breach_gating(self):
+        """
+        REGRESSION TEST: Ensure the Obsidian wall (x>=10) is UNREACHABLE
+        without using Loam. This forces the player to engage with the Fern mechanic.
+        """
+        config = get_config()
+        
+        # 1. Verify default decay PREVENTS reach to x=10
+        # Formula: moisture = 1.0 * decay^distance
+        # At x=10 (distance 9 from well edge x=1), moisture must be < 0.1
+        distance_to_wall = 9
+        moisture_at_wall = 1.0 * (config.simulation.moisture_decay_default ** distance_to_wall)
+        
+        assert moisture_at_wall < 0.1, (
+            f"Balance Breaker! Default decay ({config.simulation.moisture_decay_default}) "
+            f"allows moisture {moisture_at_wall:.3f} at wall (need < 0.1). "
+            f"Lichen can reach wall without Loam!"
+        )
+        
+        # 2. Verify Loam decay ALLOWS reach to x=10
+        moisture_with_loam = 1.0 * (config.simulation.moisture_decay_loam ** distance_to_wall)
+        
+        assert moisture_with_loam >= 0.1, (
+            f"Impossible Level! Loam decay ({config.simulation.moisture_decay_loam}) "
+            f"only allows moisture {moisture_with_loam:.3f} at wall (need >= 0.1). "
+            f"Player cannot breach wall even with perfect play!"
+        )
