@@ -48,13 +48,10 @@ class Simulation:
         def create_configured_factory(original_factory, config_data):
             def factory():
                 species = original_factory()
-                # Override with config values
-                if "moisture_requirement" in config_data:
-                    species.growth_requirement = config_data["moisture_requirement"]
-                if "action_ticks" in config_data:
-                    species.action_ticks = config_data["action_ticks"]
-                if "spread_rate" in config_data:
-                    species.spread_rate = config_data["spread_rate"]
+                # Override with config values (SpeciesConfig is a dataclass)
+                species.growth_requirement = config_data.moisture_requirement
+                species.action_ticks = config_data.action_ticks
+                species.spread_rate = config_data.spread_rate
                 return species
             return factory
 
