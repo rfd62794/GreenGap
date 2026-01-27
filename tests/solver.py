@@ -36,11 +36,10 @@ def run_feasibility_test():
                 # Try planting Lichen
                 status = sim.get_tile_status(x, y, "lichen")
                 if status["valid"] and not status["has_plant"]:
-                    sim.plant_seed(x, y, "lichen")
+                    sim.place_seed(x, y, "lichen")
                     actions_taken += 1
         
-        sim.tick()
-        events, result = sim.check_stage_status()
+        events, result = sim.step()
         
         if result and result.get("victory"):
             print(f"✅ Stage 1 Clear in {tick} ticks!")
@@ -64,6 +63,11 @@ def run_feasibility_test():
         actions_taken = 0
         grid_size = sim.GRID_SIZE
         
+        # DEBUG: Check Wall Status
+        wall_terrain = sim.get_terrain(10, 0) # Sample one tile
+        if tick % 10 == 0:
+            print(f"Tick {tick}: Reach {sim._calculate_reach()} | Wall(10,0) is {wall_terrain} | Moisture(9,0)={sim.get_moisture(9,0):.2f}")
+        
         # AI Logic: 
         # 1. Be aggressive with Lichen to gain ground
         # 2. Upgrade Lichen -> Fern (Soil -> Loam) to push moisture
@@ -73,7 +77,7 @@ def run_feasibility_test():
             for y in range(grid_size):
                 status_fern = sim.get_tile_status(x, y, "fern")
                 if status_fern["valid"]:
-                    sim.plant_seed(x, y, "fern")
+                    sim.place_seed(x, y, "fern")
                     actions_taken += 1
 
         # Phase 2: Plant Lichen on Rock to expand (The Reach)
@@ -81,11 +85,10 @@ def run_feasibility_test():
             for y in range(grid_size):
                 status_lichen = sim.get_tile_status(x, y, "lichen")
                 if status_lichen["valid"] and not status_lichen["has_plant"]:
-                    sim.plant_seed(x, y, "lichen")
+                    sim.place_seed(x, y, "lichen")
                     actions_taken += 1
         
-        sim.tick()
-        events, result = sim.check_stage_status()
+        events, result = sim.step()
         
         if result and result.get("victory"):
             print(f"✅ Stage 2 Clear in {tick} ticks!")
