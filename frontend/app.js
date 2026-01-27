@@ -9,6 +9,7 @@ const API_BASE = 'http://localhost:8000';
 let selectedSpecies = null;
 let autoTickInterval = null;
 let eventLog = [];
+let debugMode = false; // Debug mode shows moisture values
 
 // DOM Elements
 const grid = document.getElementById('grid');
@@ -66,6 +67,16 @@ function setupEventListeners() {
         } else {
             clearInterval(autoTickInterval);
             autoTickInterval = null;
+        }
+    });
+
+    // Debug mode toggle (keyboard shortcut: D)
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'd' || e.key === 'D') {
+            debugMode = !debugMode;
+            document.body.classList.toggle('debug-mode', debugMode);
+            showToast(debugMode ? 'Debug mode ON' : 'Debug mode OFF', 'info');
+            fetchState(); // Re-render with debug info
         }
     });
 }
@@ -151,6 +162,15 @@ function renderState(state) {
         cell.classList.remove('has-plant', 'plant-lichen', 'plant-fern');
         if (plant) {
             cell.classList.add('has-plant', `plant-${plant.species_id}`);
+        }
+
+        // Debug mode: show moisture value
+        if (debugMode && moistureValue > 0.01) {
+            cell.textContent = moistureValue.toFixed(2);
+            cell.classList.add('debug-value');
+        } else {
+            cell.textContent = '';
+            cell.classList.remove('debug-value');
         }
     });
 }
