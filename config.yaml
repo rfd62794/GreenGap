@@ -1,0 +1,54 @@
+# GreenGap Simulation Configuration
+# Adjust these parameters to balance gameplay
+
+simulation:
+  grid_size: 20
+  well_position: [0, 0]
+  well_size: 2
+  obsidian_wall_x: 10
+
+  # Moisture diffusion
+  moisture_decay_default: 0.75  # Standard terrain decay
+  moisture_decay_loam: 0.95     # Loam retains moisture better
+
+  # Analytics
+  analytics_interval: 50  # Log world state every N ticks
+
+# Plant species definitions
+species:
+  lichen:
+    name: "Arctic Lichen"
+    target_terrain: 0      # Rock
+    result_terrain: 1      # Soil
+    moisture_requirement: 0.1
+    action_ticks: 3        # Ticks to mature and convert terrain
+    spread_rate: 0.10      # 10% chance to spread each tick
+    can_grow_on_obsidian: true  # Special rule for breach mechanic
+
+  fern:
+    name: "Forest Fern"
+    target_terrain: 1      # Soil
+    result_terrain: 2      # Loam
+    moisture_requirement: 0.4
+    action_ticks: 5
+    spread_rate: 0.15
+
+# Balance testing scenarios
+trials:
+  breach:
+    name: "The Breach"
+    description: "Get life to the East of the Obsidian Wall"
+    target_x: 15
+    max_ticks: 200
+
+  long_march:
+    name: "The Long March"
+    description: "Extend moisture to the far corner"
+    target_position: [19, 19]
+    max_ticks: 500
+
+# Debug settings
+debug:
+  show_moisture_values: false
+  log_events: true
+  seed_randomness: true  # Set false for reproducible tests

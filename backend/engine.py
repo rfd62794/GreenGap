@@ -8,6 +8,7 @@ from typing import Optional
 import random
 
 from .plants import Species, TerrainType, get_species, SPECIES_REGISTRY
+from .config import get_config, Config
 
 
 class Simulation:
@@ -15,16 +16,25 @@ class Simulation:
     20x20 ecological simulation with moisture diffusion and plant growth.
     """
     
-    GRID_SIZE = 20
-    WELL_POSITION = (0, 0)  # 2x2 well at top-left
-    WELL_SIZE = 2
-    OBSIDIAN_X = 10  # Vertical wall position
-    
-    STANDARD_DECAY = 0.75
-    LOAM_DECAY = 0.95  # Better moisture retention
-    
-    def __init__(self):
+    def __init__(self, config: Config | None = None):
+        """Initialize simulation with optional config override."""
+        self.config = config or get_config()
+        self._load_config()
         self.reset()
+
+    def _load_config(self):
+        """Load parameters from config."""
+        sim = self.config.simulation
+        self.GRID_SIZE = sim.grid_size
+        self.WELL_POSITION = sim.well_position
+        self.WELL_SIZE = sim.well_size
+        self.OBSIDIAN_X = sim.obsidian_wall_x
+        self.STANDARD_DECAY = sim.moisture_decay_default
+        self.LOAM_DECAY = sim.moisture_decay_loam
+        self.ANALYTICS_INTERVAL = sim.analytics_interval
+
+        # Analytics tracking
+        self.analytics_log: list[dict] = []
     
     def reset(self):
         """Reset simulation to initial state."""
